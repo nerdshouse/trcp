@@ -213,18 +213,19 @@ h3 {
   border-bottom-color: transparent;
 }
 
-/* Night: the dark closing section */
+/* Sage wash: white running into the pale green, used at the foot of each page */
 
-.night {
-  --ink: #ffffff;
-  --bg: #07110c;
-  --mute: #a7b8ab;
-  --line: rgb(255 255 255 / 0.14);
+.wash {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(#0a1711, var(--bg));
-  color: var(--ink);
+  background: linear-gradient(#ffffff, #e6f0e4 38%, var(--tint));
+}
+
+/* The same wash upside down, for the top of a page */
+
+.wash.down {
+  background: linear-gradient(var(--tint), #e6f0e4 45%, #ffffff);
 }
 
 /* Graph paper */

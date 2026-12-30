@@ -4,6 +4,7 @@ export const site = {
     "We're a boutique executive communications agency. We research your industry, develop original ideas and write content in each executive's voice.",
 
   email: 'hi@tanishavenkani.com',
+  linkedin: 'https://www.linkedin.com/in/tanishavenkani/',
 
   // Shown after the enquiry form is completed. Opens in a new tab.
   bookingUrl: 'https://calendar.app.google/SfBLUuXL3KWUBdn48',

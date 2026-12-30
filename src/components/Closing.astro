@@ -3,7 +3,7 @@ import Mark from './Mark.astro';
 import { site } from '../data/site';
 ---
 
-<div class="night end">
+<div class="wash end">
   <section class="wrap" id="book">
     <div class="closing">
       <div class="pitch">
@@ -71,9 +71,19 @@ import { site } from '../data/site';
       <Mark size={22} />
       <span>{site.name}</span>
     </a>
-    <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
-    <p class="small mute">© {new Date().getFullYear()}</p>
+    <nav aria-label="Footer">
+      <a href="/#services">Services</a>
+      <a href="/work">Work</a>
+      <a href="/#about">About</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <div class="contact">
+      <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="mail" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <p class="small mute">© {new Date().getFullYear()}</p>
+    </div>
   </footer>
+  <p class="wordmark" aria-hidden="true">{site.name}</p>
 </div>
 
 <script>
@@ -148,9 +158,9 @@ import { site } from '../data/site';
   }
 
   .closing {
-    border: 1px solid var(--line);
+    border: 1px solid rgb(255 255 255 / 0.9);
     border-radius: 20px;
-    background: rgb(255 255 255 / 0.04);
+    background: rgb(255 255 255 / 0.62);
     display: grid;
     gap: 40px 72px;
     padding: clamp(24px, 3.6vw, 52px);
@@ -213,7 +223,7 @@ import { site } from '../data/site';
     width: 100%;
     padding: 13px 0;
     border: 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+    border-bottom: 1px solid rgb(0 0 0 / 0.22);
     border-radius: 0;
     background: transparent;
     color: var(--ink);
@@ -247,9 +257,9 @@ import { site } from '../data/site';
     box-shadow: 0 2px 0 var(--ink);
   }
 
-  /* Keep the browser's autofill from painting the fields white */
+  /* Keep the browser's autofill from repainting the fields */
   input:-webkit-autofill {
-    -webkit-text-fill-color: #ffffff;
+    -webkit-text-fill-color: var(--ink);
     transition: background-color 9999s;
   }
 
@@ -335,9 +345,50 @@ import { site } from '../data/site';
     letter-spacing: -0.03em;
   }
 
+  /* The name across the full width, fading out and cut off by the bottom edge */
+  .wordmark {
+    height: 0.72em;
+    overflow: hidden;
+    margin-top: clamp(8px, 2vw, 32px);
+    font-size: 9.4vw;
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.055em;
+    text-align: center;
+    white-space: nowrap;
+    color: rgb(20 60 36 / 0.1);
+    user-select: none;
+  }
+
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .wordmark {
+      color: transparent;
+      background: linear-gradient(rgb(20 60 36 / 0.2), rgb(20 60 36 / 0.02) 72%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+  }
+
+  .footer nav,
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    font-size: 0.9375rem;
+  }
+
+  .footer nav a {
+    color: var(--mute);
+  }
+
+  .footer nav a:hover {
+    color: var(--ink);
+  }
+
   .mail {
     font-size: 0.9375rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.4);
+    border-bottom: 1px solid rgb(0 0 0 / 0.35);
     padding-bottom: 1px;
   }
 
