@@ -1,0 +1,66 @@
+---
+interface Point {
+  label: string;
+  value: number;
+}
+interface Props {
+  from: Point;
+  to: Point;
+}
+const { from, to } = Astro.props;
+const fmt = (n: number) => n.toLocaleString('en-US');
+---
+
+<dl class="growth">
+  <dt class="small">LinkedIn followers</dt>
+  {
+    [from, to].map((g) => (
+      <dd>
+        <span class="mono small mute">{g.label}</span>
+        <span class="track">
+          <i style={`width:${((g.value / to.value) * 100).toFixed(2)}%`} />
+        </span>
+        <span class="mono small">{fmt(g.value)}</span>
+      </dd>
+    ))
+  }
+</dl>
+
+<style>
+  .growth {
+    display: grid;
+    gap: 12px;
+  }
+
+  dt {
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  dd {
+    display: grid;
+    grid-template-columns: 9ch 1fr 6ch;
+    align-items: center;
+    gap: 16px;
+  }
+
+  dd > :last-child {
+    text-align: right;
+  }
+
+  .track {
+    height: 10px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.08);
+    overflow: hidden;
+  }
+
+  .track i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ink);
+    transform-origin: left;
+  }
+
+</style>

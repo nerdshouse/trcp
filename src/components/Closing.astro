@@ -1,0 +1,354 @@
+---
+import Mark from './Mark.astro';
+import Globe from './Globe.astro';
+import { site } from '../data/site';
+---
+
+<div class="night end">
+  <Globe />
+  <section class="wrap" id="book">
+    <div class="glass closing">
+      <div class="pitch">
+        <h2>Your leadership team has ideas worth sharing.</h2>
+        <p>
+          Let's talk about your business, what you want to be known for, and how we can help you get
+          there.
+        </p>
+        <p class="small mute">{site.availability}</p>
+      </div>
+
+      <div class="steps" data-enquiry>
+        <form
+          class="form"
+          method="post"
+          action={site.enquiry.endpoint || undefined}
+          data-endpoint={site.enquiry.endpoint}
+          data-email={site.email}
+        >
+          {site.enquiry.accessKey && <input type="hidden" name="access_key" value={site.enquiry.accessKey} />}
+          <input type="hidden" name="subject" value="Introductory call enquiry" />
+          <!-- Left empty by people, filled in by bots -->
+          <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <label>
+            <span>Name</span>
+            <input type="text" name="name" placeholder="Name" autocomplete="name" required />
+          </label>
+          <label>
+            <span>Work email</span>
+            <input type="email" name="email" placeholder="Work email" autocomplete="email" required />
+          </label>
+          <label>
+            <span>Company</span>
+            <input type="text" name="company" placeholder="Company" autocomplete="organization" required />
+          </label>
+          <label>
+            <span>Role</span>
+            <input type="text" name="role" placeholder="Role" autocomplete="organization-title" required />
+          </label>
+          <label class="full">
+            <span>What do you want to be known for?</span>
+            <textarea name="known_for" rows="1" placeholder="What do you want to be known for?"></textarea>
+          </label>
+
+          <div class="full send">
+            <p class="small error" role="alert" hidden>
+              That didn't send. Please try again, or email <a href={`mailto:${site.email}`}>{site.email}</a>.
+            </p>
+            <button class="btn" type="submit">Book an introductory call</button>
+          </div>
+        </form>
+
+        <div class="done" hidden tabindex="-1">
+          <h3>Thank you<span data-name></span>.</h3>
+          <p>Choose a time for your introductory call.</p>
+          <a class="btn" href={site.bookingUrl} target="_blank" rel="noopener">Choose a time</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wrap footer">
+    <a class="brand" href="/" aria-label={`${site.name}, home`}>
+      <Mark size={22} />
+      <span>{site.name}</span>
+    </a>
+    <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+    <p class="small mute">© {new Date().getFullYear()}</p>
+  </footer>
+</div>
+
+<script>
+  // Enquiry first, calendar second.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-enquiry]')) {
+    const form = root.querySelector('form')!;
+    const done = root.querySelector<HTMLElement>('.done')!;
+    const error = root.querySelector<HTMLElement>('.error')!;
+    const button = form.querySelector('button')!;
+
+    // The last field starts as one line and grows with what is typed.
+    const area = form.querySelector('textarea')!;
+    area.addEventListener('input', () => {
+      area.style.height = 'auto';
+      area.style.height = `${area.scrollHeight}px`;
+    });
+
+    const finish = (name: string) => {
+      const first = name.trim().split(/\s+/)[0];
+      root.querySelector('[data-name]')!.textContent = first ? `, ${first}` : '';
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      if (data.get('website')) return; // bot
+      const get = (key: string) => String(data.get(key) ?? '').trim();
+      error.hidden = true;
+
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        // No form service set up: hand the answers to the visitor's email app.
+        const body = [
+          `Name: ${get('name')}`,
+          `Email: ${get('email')}`,
+          `Company: ${get('company')}`,
+          `Role: ${get('role')}`,
+          '',
+          'What I want to be known for:',
+          get('known_for'),
+        ].join('\n');
+        const subject = `Introductory call enquiry: ${get('name')}, ${get('company')}`;
+        window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        finish(get('name'));
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        data.delete('website');
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data,
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        finish(get('name'));
+      } catch {
+        error.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .end {
+    padding-top: var(--gap);
+  }
+
+  /* The globe rises from the bottom edge, behind the panel and the name */
+  .end :global(.globe) {
+    z-index: -1;
+    width: clamp(900px, 118vw, 1900px);
+    left: 50%;
+    top: 44%;
+    translate: -50% 0;
+    /* Fades out lower down so the footer stays readable over it */
+    -webkit-mask-image: linear-gradient(#000 0%, #000 15%, rgb(0 0 0 / 0.32) 31%);
+    mask-image: linear-gradient(#000 0%, #000 15%, rgb(0 0 0 / 0.32) 31%);
+  }
+
+  .closing {
+    display: grid;
+    gap: 40px 72px;
+    padding: clamp(24px, 3.6vw, 52px);
+  }
+
+  .pitch {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    max-width: 12ch;
+  }
+
+  .pitch p {
+    max-width: 40ch;
+  }
+
+  @media (min-width: 900px) {
+    .closing {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+  }
+
+  /* Form: placeholders stand in for labels, one hairline per field */
+
+  .form {
+    display: grid;
+    gap: 0 28px;
+    align-content: start;
+  }
+
+  .form[hidden],
+  .done[hidden] {
+    display: none;
+  }
+
+  label {
+    display: block;
+  }
+
+  /* Labels stay for screen readers; the placeholder shows the same words */
+  label span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 0;
+    border: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem; /* 16px keeps iOS Safari from zooming in on focus */
+    line-height: 1.4;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.2s;
+  }
+
+  ::placeholder {
+    color: var(--mute);
+    opacity: 1;
+  }
+
+  textarea {
+    resize: none;
+    overflow: hidden;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-bottom-color: var(--ink);
+  }
+
+  /* Keep the browser's autofill from painting the fields white */
+  input:-webkit-autofill {
+    -webkit-text-fill-color: #ffffff;
+    transition: background-color 9999s;
+  }
+
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px 24px;
+    margin-top: 24px;
+  }
+
+  .error {
+    margin-right: auto;
+  }
+
+  button.btn {
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  button.btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .error a {
+    border-bottom: 1px solid currentColor;
+  }
+
+  @media (min-width: 560px) {
+    .form {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .done {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    align-content: center;
+    height: 100%;
+    outline: none;
+  }
+
+  .done h3 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  /* Footer */
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    padding-block: 32px;
+    margin-top: clamp(110px, 16vw, 240px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: -0.03em;
+  }
+
+  .mail {
+    font-size: 0.9375rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.4);
+    padding-bottom: 1px;
+  }
+
+  .mail:hover {
+    border-bottom-color: currentColor;
+  }
+
+</style>

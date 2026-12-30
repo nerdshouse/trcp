@@ -1,0 +1,839 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import SeenIn from '../components/SeenIn.astro';
+import Growth from '../components/Growth.astro';
+import Mark from '../components/Mark.astro';
+import tanisha from '../assets/tanisha-venkani.jpg';
+import { site, stats, problems, steps, services, faqs, work } from '../data/site';
+
+const results = work.filter((c) => c.growth);
+const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
+---
+
+<Layout>
+  <section class="night lines hero">
+    <div class="wrap">
+      <p class="small avail">{site.availability}</p>
+      <h1>You hired your executives to lead, not to write content.</h1>
+      <div class="intro">
+        <p>{site.description}</p>
+        <div class="actions">
+          <a class="btn" href="/#book">Book a call</a>
+          <a class="link" href="/work">See our work</a>
+        </div>
+      </div>
+
+      <dl class="stats glass">
+        {
+          stats.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd class="mono">{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <SeenIn />
+
+  <section class="paper">
+    <div class="wrap">
+      <div class="paper-mark"><Mark size={44} /></div>
+      <h2>
+        The people who know your business best have the least time to write about it.
+      </h2>
+      <ul class="cards">
+        {
+          problems.map((p) => (
+            <li>
+              <h3>{p.title}</h3>
+              <p class="mute">{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section norule">
+    <h2 class="wide">
+      You provide the expertise. We take care of everything that turns it into content.
+    </h2>
+    <ol class="cols four">
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.title}</h3>
+            <p class="mute">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="panel retention">
+      <p class="mono big">94%</p>
+      <div>
+        <h3>of our clients have stayed with us year on year.</h3>
+        <p>
+          The longer we work together, the better we understand your business. You no longer have to
+          supply every idea, every opinion or every brief.
+        </p>
+      </div>
+      <div class="ticks" aria-hidden="true">
+        {ticks.map((on) => <i class:list={{ on }} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="services">
+    <div class="head">
+      <h2>Whatever your business needs to communicate, we help you find the right words.</h2>
+      <p class="mute">
+        From a CEO's LinkedIn post to a technical white paper, we bring research, industry knowledge
+        and experienced writing to every piece of content.
+      </p>
+    </div>
+
+    <div class="svc" data-tabs>
+      <div class="tabs" role="tablist" aria-label="Services">
+        {
+          services.map((s, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${i}`}
+              aria-controls={`svc-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              {s.title}
+            </button>
+          ))
+        }
+      </div>
+      <div class="panels">
+        {
+          services.map((s, i) => (
+            <article
+              class="panel svc-panel"
+              id={`svc-${i}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${i}`}
+              data-active={i === 0 ? '' : undefined}
+            >
+              <h3>{s.title}</h3>
+              <div class="copy">
+                {s.text.map((t) => (
+                  <p>{t}</p>
+                ))}
+              </div>
+              <ul>
+                {s.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              {s.note && <p class="small note">{s.note}</p>}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="head">
+      <h2>What we've done for our clients.</h2>
+      <p><a class="link" href="/work">See our work</a></p>
+    </div>
+    <ul class="results">
+      {
+        results.map((c) => (
+          <li>
+            <a href="/work">
+              <p class="small mute">{c.who}</p>
+              <h3>{c.title}</h3>
+              <Growth from={c.growth!.from} to={c.growth!.to} />
+              <dl>
+                {c.figures!.slice(0, 2).map((f) => (
+                  <div>
+                    <dt class="small mute">{f.label}</dt>
+                    <dd class="mono">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap section about" id="about">
+    <div class="portrait">
+      <h2>Meet the person behind your words.</h2>
+      <figure>
+        <Image
+          src={tanisha}
+          alt="Tanisha Venkani"
+          widths={[420, 640, 900]}
+          sizes="(min-width: 900px) 420px, 90vw"
+          quality={82}
+        />
+        <figcaption>
+          <strong>Tanisha Venkani</strong>
+          <span class="mute">Co-founder & CEO</span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="letter">
+      <h3>Hi, I'm Tanisha, Co-founder & CEO.</h3>
+      <p class="belief">
+        I believe people who have spent years building businesses should have a bigger voice in their
+        industries.
+      </p>
+      <p>
+        I've spent most of the last decade working in communications, including leading a World Bank
+        project with a state government in India.
+      </p>
+      <p>
+        For the past 4 years, I've worked exclusively with marketing teams and senior executives to
+        build their thought leadership on LinkedIn and X.
+      </p>
+      <p>
+        Together, we've worked with 40+ clients, written 6,000 LinkedIn and X posts, hundreds of
+        articles and newsletters, and contributed to 4 books with authors in India and the US.
+      </p>
+      <p><strong>We've deliberately kept our team boutique.</strong></p>
+      <p>
+        Good writing starts with asking the right questions, thinking for ourselves and understanding
+        the person we're writing for.
+      </p>
+      <p>
+        When you work with us, you work directly with the same dedicated team. Every conversation,
+        every piece of feedback and every week of research helps us understand your business better.
+      </p>
+      <p>
+        Over time, we want to become the people you turn to when you want to explore an idea, share an
+        opinion or communicate an important decision.
+      </p>
+      <p>
+        <strong
+          >You've spent years earning your point of view. We'd love to help you become known for it.</strong
+        >
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap section split" id="faq">
+    <h2 class="lead">Frequently asked questions.</h2>
+    <div class="faq">
+      {
+        faqs.map((f) => (
+          <details>
+            <summary>
+              <div>
+                <h3>{f.q}</h3>
+                <span class="mono" aria-hidden="true" />
+              </div>
+            </summary>
+            <p class="mute">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Services: hovering, focusing or clicking a name shows its panel (desktop).
+  for (const root of document.querySelectorAll('[data-tabs]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+
+    const select = (index: number) => {
+      tabs.forEach((t, i) => {
+        t.setAttribute('aria-selected', String(i === index));
+        t.tabIndex = i === index ? 0 : -1;
+      });
+      panels.forEach((p, i) => p.toggleAttribute('data-active', i === index));
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('pointerenter', () => select(i));
+      tab.addEventListener('focus', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        tabs[(i + step + tabs.length) % tabs.length].focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  /* Hero */
+
+  .hero {
+    margin-top: -65px;
+    padding-top: calc(65px + clamp(48px, 7vw, 96px));
+    padding-bottom: clamp(32px, 4vw, 56px);
+  }
+
+  .avail {
+    margin-bottom: 28px;
+    color: var(--mute);
+  }
+
+  .hero h1 {
+    max-width: 13ch;
+    font-size: clamp(2.25rem, 1.1rem + 4vw, 4rem);
+  }
+
+  .intro {
+    display: grid;
+    gap: 28px;
+    margin-top: clamp(24px, 3vw, 36px);
+    max-width: 44ch;
+    font-size: 1.0625em;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.82);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  /* Stats */
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: clamp(48px, 6vw, 80px);
+    padding: 0 clamp(20px, 2.6vw, 36px);
+  }
+
+  .stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 12px 20px 0;
+  }
+
+  .stats div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stats dd {
+    order: -1;
+    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.625rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .stats dt {
+    font-size: 0.875rem;
+    color: var(--mute);
+  }
+
+  @media (min-width: 900px) {
+    .stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stats div {
+      padding-block: 28px;
+    }
+
+    .stats div:nth-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+
+  /* Graph paper: statement and three index cards */
+
+  .paper-mark {
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+
+  .paper h2 {
+    max-width: 19ch;
+    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3rem);
+    line-height: 1.08;
+  }
+
+  .cards {
+    display: grid;
+    gap: 16px;
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+
+  .cards li {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    min-height: clamp(180px, 17vw, 240px);
+    padding: clamp(20px, 2vw, 28px);
+    border: 1px solid rgb(20 40 28 / 0.1);
+    border-radius: 16px;
+    background: #ffffff;
+  }
+
+  .cards h3 {
+    font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    max-width: 13ch;
+  }
+
+  @media (min-width: 800px) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Wide headings and column rows */
+
+  .wide {
+    max-width: 22ch;
+  }
+
+  .cols {
+    display: grid;
+    gap: 32px 40px;
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+
+  .cols li {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding-top: 22px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .cols h3 {
+    font-size: 1.125rem;
+    max-width: 18ch;
+  }
+
+  .num {
+    font-size: 0.875rem;
+    line-height: 1;
+    margin-bottom: clamp(20px, 3vw, 40px);
+  }
+
+  @media (min-width: 700px) {
+    .cols.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .cols.four {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .cols.four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* 94% */
+
+  .retention {
+    display: grid;
+    gap: 32px 48px;
+    margin-top: var(--gap);
+    padding: clamp(24px, 3.6vw, 52px);
+    align-items: end;
+  }
+
+  .big {
+    font-size: clamp(4rem, 2rem + 8vw, 8rem);
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.08em;
+  }
+
+  .retention h3 {
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 14px;
+    max-width: 20ch;
+  }
+
+  .retention p:not(.big) {
+    max-width: 46ch;
+    color: #3d4a40;
+  }
+
+  /* 50 marks, 47 filled */
+  .ticks {
+    display: flex;
+    gap: clamp(2px, 0.5vw, 6px);
+    height: 18px;
+  }
+
+  .ticks i {
+    flex: 1;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.12);
+  }
+
+  .ticks .on {
+    background: var(--ink);
+  }
+
+  @media (min-width: 900px) {
+    .retention {
+      grid-template-columns: auto 1fr;
+    }
+
+    .ticks {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Section heads: heading left, supporting line right */
+
+  .head {
+    display: grid;
+    gap: 20px 48px;
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+
+  .head h2 {
+    max-width: 20ch;
+  }
+
+  .head p {
+    max-width: 40ch;
+  }
+
+  @media (min-width: 900px) {
+    .head {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+
+    .head p {
+      justify-self: end;
+    }
+  }
+
+  /* Services */
+
+  .svc {
+    display: grid;
+    gap: 16px 48px;
+  }
+
+  .tabs {
+    display: none;
+  }
+
+  .panels {
+    display: grid;
+    gap: 16px;
+  }
+
+  .svc-panel {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+    padding: clamp(22px, 2.8vw, 40px);
+  }
+
+  .svc-panel h3 {
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .copy {
+    display: grid;
+    gap: 12px;
+    max-width: 52ch;
+    color: #3d4a40;
+  }
+
+  .svc-panel ul {
+    display: grid;
+    gap: 0 32px;
+    font-size: 0.9375em;
+  }
+
+  .svc-panel li {
+    padding-block: 10px;
+    border-top: 1px solid rgb(0 0 0 / 0.1);
+  }
+
+  .note {
+    color: #3d4a40;
+  }
+
+  @media (min-width: 620px) {
+    .svc-panel ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .svc {
+      grid-template-columns: 5fr 7fr;
+      align-items: start;
+    }
+
+    .tabs {
+      display: grid;
+    }
+
+    .tabs button {
+      display: grid;
+      grid-template-columns: 3ch 1fr;
+      gap: 16px;
+      align-items: baseline;
+      padding: 16px 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+      background: none;
+      font: inherit;
+      font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.25rem);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      text-align: left;
+      color: #a3a3a3;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .tabs button:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs button span {
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .tabs button[aria-selected='true'] {
+      color: var(--ink);
+    }
+
+    /* Panels share one cell so the block keeps the height of the tallest */
+    :global(.js) .svc-panel {
+      grid-area: 1 / 1;
+      transition:
+        opacity 0.3s,
+        visibility 0.3s;
+    }
+
+    :global(.js) .svc-panel:not([data-active]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    :global(.js) .svc-panel h3 {
+      display: none;
+    }
+  }
+
+  /* Results */
+
+  .results {
+    display: grid;
+    gap: 16px;
+  }
+
+  .results a {
+    display: grid;
+    gap: 20px;
+    height: 100%;
+    align-content: start;
+    padding: clamp(20px, 2vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    transition:
+      background-color 0.25s,
+      border-color 0.25s;
+  }
+
+  .results a:hover {
+    background: #edf5ec;
+    background: color-mix(in srgb, var(--tint) 42%, var(--bg));
+    border-color: transparent;
+  }
+
+  .results a > p:first-child {
+    min-height: 3em;
+  }
+
+  .results h3 {
+    font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    min-height: 3.45em;
+  }
+
+  .results dl:last-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .results dl:last-child div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .results dl:last-child dd {
+    order: -1;
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  @media (min-width: 900px) {
+    .results {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* About */
+
+  .about {
+    display: grid;
+    gap: 40px 64px;
+  }
+
+  .portrait h2 {
+    max-width: 12ch;
+  }
+
+  figure {
+    margin-top: clamp(24px, 3vw, 40px);
+    max-width: 380px;
+  }
+
+  figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-top: 14px;
+    font-size: 0.875rem;
+  }
+
+  .letter {
+    display: grid;
+    gap: 1.1em;
+    max-width: 58ch;
+    align-content: start;
+  }
+
+  .letter h3 {
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--mute);
+  }
+
+  .belief {
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+    margin-bottom: 0.4em;
+    text-wrap: balance;
+  }
+
+  .letter strong {
+    font-weight: 600;
+  }
+
+  @media (min-width: 900px) {
+    .about {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+
+  /* FAQ */
+
+  .faq details {
+    border-top: 1px solid var(--line);
+  }
+
+  .faq details:first-child {
+    border-top-color: var(--ink);
+  }
+
+  .faq details:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    display: block;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  /* The row sits in an inner div: Safari does not lay out a flex summary reliably */
+  summary > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 17px;
+  }
+
+  summary h3 {
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary span::before {
+    content: '+';
+  }
+
+  details[open] summary span::before {
+    content: '−';
+  }
+
+  details p {
+    padding-bottom: 20px;
+    max-width: 60ch;
+  }
+</style>

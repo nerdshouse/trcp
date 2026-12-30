@@ -1,0 +1,128 @@
+---
+import Mark from './Mark.astro';
+import { site } from '../data/site';
+
+const links = [
+  { href: '/#services', label: 'Services' },
+  { href: '/work', label: 'Work' },
+  { href: '/#about', label: 'About' },
+  { href: '/#faq', label: 'FAQ' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="header" data-header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label={`${site.name}, home`}>
+      <Mark size={26} />
+      <span>{site.name}</span>
+    </a>
+    <nav aria-label="Main">
+      {
+        links.map((l) => (
+          <a
+            class:list={['nav', { keep: l.href === '/work' }]}
+            href={l.href}
+            aria-current={l.href === path ? 'page' : undefined}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+      <a class="cta" href="/#book">Book a call</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
+
+  /* Over the dark top of the page: white on clear */
+  .header:not([data-scrolled]) {
+    --ink: #ffffff;
+    --bg: #07110c;
+    --mute: rgb(255 255 255 / 0.66);
+    color: var(--ink);
+  }
+
+  /* Once content scrolls under it: frosted glass */
+  .header[data-scrolled] {
+    background: rgb(255 255 255 / 0.7);
+    border-bottom-color: rgb(0 0 0 / 0.06);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header[data-scrolled] {
+      background: #ffffff;
+    }
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 64px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.4vw, 32px);
+    font-size: 0.9375rem;
+  }
+
+  .nav {
+    color: var(--mute);
+    transition: color 0.15s;
+  }
+
+  .nav:hover,
+  .nav[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  .cta {
+    font-weight: 500;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .cta:hover {
+    border-bottom-color: transparent;
+  }
+
+  @media (max-width: 760px) {
+    .nav:not(.keep) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 460px) {
+    .brand span {
+      display: none;
+    }
+  }
+</style>

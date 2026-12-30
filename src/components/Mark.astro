@@ -1,0 +1,50 @@
+---
+// The logo mark, redrawn as SVG. The eyes follow the cursor (see Layout script).
+const { size = 28 } = Astro.props;
+---
+
+<svg
+  class="mark"
+  viewBox="0 0 1047 856"
+  height={size}
+  width={(size * 1047) / 856}
+  aria-hidden="true"
+  data-mark
+>
+  <rect width="1047" height="856" rx="152" fill="var(--ink)"></rect>
+  <rect x="152" y="152" width="743" height="85" rx="42.5" fill="var(--bg)"></rect>
+  <rect x="152" y="323" width="743" height="210" rx="105" fill="var(--bg)"></rect>
+  <rect x="152" y="618" width="467" height="86" rx="43" fill="var(--bg)"></rect>
+  <g class="eyes" data-eyes>
+    <ellipse cx="390" cy="428" rx="43" ry="62" fill="var(--ink)"></ellipse>
+    <ellipse cx="657" cy="428" rx="43" ry="62" fill="var(--ink)"></ellipse>
+  </g>
+</svg>
+
+<style>
+  .mark {
+    flex: none;
+    overflow: visible;
+  }
+
+  .eyes {
+    transition: transform 0.12s ease-out;
+  }
+
+  .eyes ellipse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 7s infinite;
+  }
+
+  @keyframes blink {
+    0%,
+    95.5%,
+    100% {
+      transform: scaleY(1);
+    }
+    97.5% {
+      transform: scaleY(0.08);
+    }
+  }
+</style>

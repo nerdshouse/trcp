@@ -1,0 +1,127 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { publications } from '../data/site';
+
+// Use a logo file when one has been added to public/logos, otherwise the name.
+const dir = path.join(process.cwd(), 'public', 'logos');
+const items = publications.map((p) => {
+  const ext = ['svg', 'png', 'webp'].find((e) => fs.existsSync(path.join(dir, `${p.slug}.${e}`)));
+  return { ...p, src: ext ? `/logos/${p.slug}.${ext}` : null };
+});
+---
+
+<section class="wrap seen">
+  <h2>Our clients as seen in</h2>
+  <ul>
+    {
+      items.map((p) => (
+        <li>
+          {p.src ? (
+            <img
+              src={p.src}
+              alt={p.name}
+              loading="lazy"
+              class:list={{ zoom: p.zoom, dim: p.dim }}
+              style={p.zoom ? `--zoom:${p.zoom}` : undefined}
+            />
+          ) : (
+            <span>{p.name}</span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .seen {
+    padding-block: clamp(40px, 5vw, 72px);
+  }
+
+  h2 {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--mute);
+    margin-bottom: clamp(20px, 3vw, 32px);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--line);
+  }
+
+  li {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    height: 64px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Logos are shown light and monochrome, and in full colour on hover. */
+  img {
+    width: auto;
+    height: auto;
+    max-width: min(132px, 82%);
+    max-height: 22px;
+    object-fit: contain;
+    object-position: left center;
+    filter: grayscale(1);
+    mix-blend-mode: multiply;
+    opacity: 0.5;
+    transition:
+      opacity 0.25s,
+      filter 0.25s;
+  }
+
+  /* Show only the middle of a file that has wide empty margins */
+  img.zoom {
+    max-width: none;
+    max-height: none;
+    width: calc(132px * var(--zoom));
+    margin-left: calc(-66px * (var(--zoom) - 1));
+    clip-path: inset(0 calc(50% - 66px));
+  }
+
+  img.dim {
+    filter: grayscale(1) brightness(0.45);
+  }
+
+  /* On hover the logo returns to its own colours */
+  li:hover img {
+    opacity: 1;
+    filter: none;
+  }
+
+  span {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: #9a9a9a;
+    transition: color 0.2s;
+  }
+
+  li:hover span {
+    color: var(--ink);
+  }
+
+  @media (min-width: 620px) {
+    ul {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    ul {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    li {
+      height: 76px;
+    }
+  }
+</style>

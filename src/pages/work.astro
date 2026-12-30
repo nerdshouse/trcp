@@ -1,0 +1,150 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Growth from '../components/Growth.astro';
+import { work } from '../data/site';
+---
+
+<Layout
+  title="Work"
+  description="What we've done for our clients: executive thought leadership, media articles and books."
+>
+  <section class="night lines top">
+    <div class="wrap">
+      <h1>What we've done for our clients.</h1>
+    </div>
+  </section>
+
+  <div class="paper list">
+  <div class="wrap">
+    {
+      work.map((c) => (
+        <article class="case">
+          <div class="about">
+            <p class="small mute">{c.who}</p>
+            <h2>{c.title}</h2>
+            <p class="mute">{c.text}</p>
+          </div>
+
+          {(c.growth || c.figures) && (
+            <div class="panel proof">
+              {c.growth && <Growth from={c.growth.from} to={c.growth.to} />}
+              {c.figures && (
+                <dl class:list={['figures', { solo: c.figures.length === 1 }]}>
+                  {c.figures.map((f) => (
+                    <div>
+                      <dt class="small">{f.label}</dt>
+                      <dd class="mono">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          )}
+        </article>
+      ))
+    }
+  </div>
+  </div>
+</Layout>
+
+<style>
+  .top {
+    margin-top: -65px;
+    padding-top: calc(65px + clamp(56px, 8vw, 112px));
+    padding-bottom: clamp(48px, 6vw, 88px);
+  }
+
+  .top h1 {
+    max-width: 12ch;
+  }
+
+  .list {
+    padding-block: 0;
+    border-bottom: 0;
+  }
+
+  .case {
+    display: grid;
+    gap: 32px 48px;
+    padding-block: clamp(36px, 4.6vw, 64px);
+    border-top: 1px solid rgb(20 40 28 / 0.12);
+  }
+
+  .case:first-child {
+    border-top: 0;
+  }
+
+  .about {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+
+  .about h2 {
+    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+    max-width: 17ch;
+  }
+
+  .about p:last-child {
+    max-width: 42ch;
+  }
+
+  .proof {
+    display: grid;
+    gap: 28px;
+    align-content: center;
+    padding: clamp(20px, 2.6vw, 36px);
+    border: 1px solid rgb(20 40 28 / 0.1);
+    background: #ffffff;
+  }
+
+  .proof :global(.mute),
+  .proof dt {
+    color: #3d4a40;
+  }
+
+  @media (min-width: 900px) {
+    .case {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .figures div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .figures dd {
+    order: -1;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+  }
+
+  .figures.solo {
+    grid-template-columns: 1fr;
+  }
+
+  .figures.solo div {
+    padding-top: 0;
+    border-top: 0;
+    gap: 14px;
+  }
+
+  .figures.solo dd {
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+    letter-spacing: -0.07em;
+  }
+</style>

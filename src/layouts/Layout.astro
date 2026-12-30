@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Closing from '../components/Closing.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#07110c" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline>
+      // Lets the stylesheet know scripts are running (used by the services tabs).
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Closing />
+
+    <script>
+      // The header turns to glass once the page has scrolled.
+      const header = document.querySelector('[data-header]');
+      const onScroll = () => header?.toggleAttribute('data-scrolled', window.scrollY > 8);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // The eyes in the logo follow the cursor.
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const marks = [...document.querySelectorAll<SVGSVGElement>('[data-mark]')];
+
+      if (!reduce && marks.length) {
+        let frame = 0;
+        let x = 0;
+        let y = 0;
+
+        const look = () => {
+          frame = 0;
+          for (const mark of marks) {
+            const eyes = mark.querySelector<SVGGElement>('[data-eyes]');
+            if (!eyes) continue;
+            const r = mark.getBoundingClientRect();
+            const dx = x - (r.left + r.width / 2);
+            const dy = y - (r.top + r.height / 2);
+            const reach = Math.min(1, Math.hypot(dx, dy) / 240);
+            const angle = Math.atan2(dy, dx);
+            // Units are in the SVG's own coordinate space.
+            const tx = Math.cos(angle) * reach * 150;
+            const ty = Math.sin(angle) * reach * 34;
+            eyes.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+          }
+        };
+
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            x = e.clientX;
+            y = e.clientY;
+            if (!frame) frame = requestAnimationFrame(look);
+          },
+          { passive: true },
+        );
+      }
+    </script>
+  </body>
+</html>
