@@ -12,7 +12,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
 <header class="header" data-header>
-  <div class="wrap bar">
+  <div class="bar">
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
       <Mark size={26} />
       <span>{site.name}</span>
@@ -35,37 +35,14 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 </header>
 
 <style>
+  /* A floating glass bar: it sits a little below the top edge and stays there */
   .header {
     position: sticky;
     top: 0;
     z-index: 10;
-    border-bottom: 1px solid transparent;
-    transition:
-      background-color 0.25s,
-      border-color 0.25s,
-      color 0.25s;
-  }
-
-  /* Over the dark top of the page: white on clear */
-  .header:not([data-scrolled]) {
-    --ink: #ffffff;
-    --bg: #07110c;
-    --mute: rgb(255 255 255 / 0.66);
-    color: var(--ink);
-  }
-
-  /* Once content scrolls under it: frosted glass */
-  .header[data-scrolled] {
-    background: rgb(255 255 255 / 0.7);
-    border-bottom-color: rgb(0 0 0 / 0.06);
-    -webkit-backdrop-filter: blur(20px) saturate(1.6);
-    backdrop-filter: blur(20px) saturate(1.6);
-  }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .header[data-scrolled] {
-      background: #ffffff;
-    }
+    height: 70px;
+    padding: 12px var(--pad) 0;
+    pointer-events: none;
   }
 
   .bar {
@@ -73,7 +50,45 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    height: 64px;
+    height: 58px;
+    max-width: calc(1200px - 2 * var(--pad));
+    margin-inline: auto;
+    padding-inline: 20px 22px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    pointer-events: auto;
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
+
+  /* Over the dark top of the page: dark glass, white text */
+  .header:not([data-scrolled]) .bar {
+    --ink: #ffffff;
+    --bg: #07110c;
+    --mute: rgb(255 255 255 / 0.66);
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.06);
+    border-color: rgb(255 255 255 / 0.14);
+  }
+
+  /* Once the page has scrolled: light glass, dark text */
+  .header[data-scrolled] .bar {
+    background: rgb(255 255 255 / 0.74);
+    border-color: rgb(0 0 0 / 0.08);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header:not([data-scrolled]) .bar {
+      background: #101c16;
+    }
+
+    .header[data-scrolled] .bar {
+      background: #ffffff;
+    }
   }
 
   .brand {
