@@ -36,11 +36,18 @@ export const stats = [
 // Optional per-logo tweaks (display only, the files are untouched):
 //   zoom: for files with wide empty margins, show the middle at this magnification
 //   dim:  for pale logos, darken so they match the others
-export const publications: { name: string; slug: string; zoom?: number; dim?: boolean }[] = [
+//   tall: for stacked logos, allow more height so they read at the same weight
+export const publications: {
+  name: string;
+  slug: string;
+  zoom?: number;
+  dim?: boolean;
+  tall?: boolean;
+}[] = [
   { name: 'Forbes', slug: 'forbes' },
   { name: 'Forbes India', slug: 'forbes-india' },
   { name: 'TED', slug: 'ted' },
-  { name: 'Shark Tank India', slug: 'shark-tank-india' },
+  { name: 'Shark Tank India', slug: 'shark-tank-india', tall: true, dim: true },
   { name: 'The Economic Times', slug: 'the-economic-times' },
   { name: 'The Times of India', slug: 'the-times-of-india', zoom: 2.9 },
   { name: 'Live Mint', slug: 'live-mint', dim: true },

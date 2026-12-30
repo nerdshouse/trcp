@@ -22,7 +22,7 @@ const items = publications.map((p) => {
               src={p.src}
               alt={p.name}
               loading="lazy"
-              class:list={{ zoom: p.zoom, dim: p.dim }}
+              class:list={{ zoom: p.zoom, dim: p.dim, tall: p.tall }}
               style={p.zoom ? `--zoom:${p.zoom}` : undefined}
             />
           ) : (
@@ -85,6 +85,10 @@ const items = publications.map((p) => {
     width: calc(132px * var(--zoom));
     margin-left: calc(-66px * (var(--zoom) - 1));
     clip-path: inset(0 calc(50% - 66px));
+  }
+
+  img.tall {
+    max-height: 44px;
   }
 
   img.dim {
