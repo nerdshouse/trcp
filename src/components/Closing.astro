@@ -79,7 +79,6 @@ import { site } from '../data/site';
 </div>
 
 <script>
-  // Enquiry first, calendar second.
   for (const root of document.querySelectorAll<HTMLElement>('[data-enquiry]')) {
     const form = root.querySelector('form')!;
     const done = root.querySelector<HTMLElement>('.done')!;
@@ -251,6 +250,12 @@ import { site } from '../data/site';
   textarea:focus {
     outline: none;
     border-bottom-color: var(--ink);
+  }
+
+  /* A thicker line under the field being typed in, for keyboard users */
+  input:focus-visible,
+  textarea:focus-visible {
+    box-shadow: 0 2px 0 var(--ink);
   }
 
   /* Keep the browser's autofill from painting the fields white */

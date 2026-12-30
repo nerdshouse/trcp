@@ -1,5 +1,6 @@
 {
   "name": "trcp",
+  "description": "Website for The Right Click Projects, an executive communications agency.",
   "type": "module",
   "version": "1.0.0",
   "private": true,
@@ -7,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check": "astro check",
     "globe": "node scripts/build-globe.mjs"
   },
   "dependencies": {
@@ -16,8 +18,10 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "d3-geo": "^3.1.2",
     "topojson-client": "^3.1.0",
+    "typescript": "^6.0.3",
     "world-atlas": "^2.0.2"
   }
 }

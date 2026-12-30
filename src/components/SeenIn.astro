@@ -1,13 +1,11 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
 import { publications } from '../data/site';
 
 // Use a logo file when one has been added to public/logos, otherwise the name.
-const dir = path.join(process.cwd(), 'public', 'logos');
+const files = Object.keys(import.meta.glob('/public/logos/*.{svg,png,webp}'));
 const items = publications.map((p) => {
-  const ext = ['svg', 'png', 'webp'].find((e) => fs.existsSync(path.join(dir, `${p.slug}.${e}`)));
-  return { ...p, src: ext ? `/logos/${p.slug}.${ext}` : null };
+  const file = files.find((f) => f.startsWith(`/public/logos/${p.slug}.`));
+  return { ...p, src: file ? file.replace('/public', '') : null };
 });
 ---
 
@@ -95,7 +93,6 @@ const items = publications.map((p) => {
     filter: grayscale(1) brightness(0.45);
   }
 
-  /* On hover the logo returns to its own colours */
   li:hover img {
     opacity: 1;
     filter: none;
@@ -105,7 +102,7 @@ const items = publications.map((p) => {
     font-size: 0.9375rem;
     font-weight: 500;
     letter-spacing: -0.02em;
-    color: #9a9a9a;
+    color: var(--faint);
     transition: color 0.2s;
   }
 

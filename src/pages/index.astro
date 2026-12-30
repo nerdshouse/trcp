@@ -24,7 +24,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
         </div>
       </div>
 
-      <dl class="stats glass">
+      <dl class="stats">
         {
           stats.map((s) => (
             <div>
@@ -99,7 +99,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     </div>
 
     <div class="svc" data-tabs>
-      <div class="tabs" role="tablist" aria-label="Services">
+      <div class="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
         {
           services.map((s, i) => (
             <button
@@ -122,8 +122,6 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
             <article
               class="panel svc-panel"
               id={`svc-${i}`}
-              role="tabpanel"
-              aria-labelledby={`tab-${i}`}
               data-active={i === 0 ? '' : undefined}
             >
               <h3>{s.title}</h3>
@@ -180,8 +178,8 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
         <Image
           src={tanisha}
           alt="Tanisha Venkani"
-          widths={[420, 640, 900]}
-          sizes="(min-width: 900px) 420px, 90vw"
+          widths={[380, 760]}
+          sizes="(min-width: 420px) 380px, 90vw"
           quality={82}
         />
         <figcaption>
@@ -253,7 +251,22 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
   // Services: hovering, focusing or clicking a name shows its panel (desktop).
   for (const root of document.querySelectorAll('[data-tabs]')) {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.svc-panel')];
+
+    // The names only act as tabs on wide screens; on phones the panels are a plain list.
+    const wide = window.matchMedia('(min-width: 900px)');
+    const setRoles = () =>
+      panels.forEach((p, i) => {
+        if (wide.matches) {
+          p.setAttribute('role', 'tabpanel');
+          p.setAttribute('aria-labelledby', tabs[i].id);
+        } else {
+          p.removeAttribute('role');
+          p.removeAttribute('aria-labelledby');
+        }
+      });
+    wide.addEventListener('change', setRoles);
+    setRoles();
 
     const select = (index: number) => {
       tabs.forEach((t, i) => {
@@ -321,6 +334,9 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     grid-template-columns: repeat(2, 1fr);
     margin-top: clamp(48px, 6vw, 80px);
     padding: 0 clamp(20px, 2.6vw, 36px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.04);
   }
 
   .stats div {
@@ -437,10 +453,6 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
   }
 
   @media (min-width: 700px) {
-    .cols.three {
-      grid-template-columns: repeat(3, 1fr);
-    }
-
     .cols.four {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -480,7 +492,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
 
   .retention p:not(.big) {
     max-width: 46ch;
-    color: #3d4a40;
+    color: var(--panel-ink);
   }
 
   /* 50 marks, 47 filled */
@@ -571,7 +583,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     display: grid;
     gap: 12px;
     max-width: 52ch;
-    color: #3d4a40;
+    color: var(--panel-ink);
   }
 
   .svc-panel ul {
@@ -586,7 +598,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
   }
 
   .note {
-    color: #3d4a40;
+    color: var(--panel-ink);
   }
 
   @media (min-width: 620px) {
@@ -620,7 +632,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
       line-height: 1.2;
       letter-spacing: -0.03em;
       text-align: left;
-      color: #a3a3a3;
+      color: var(--faint);
       cursor: pointer;
       transition: color 0.2s;
     }
@@ -678,7 +690,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
   }
 
   .results a:hover {
-    background: #edf5ec;
+    background: var(--panel);
     background: color-mix(in srgb, var(--tint) 42%, var(--bg));
     border-color: transparent;
   }

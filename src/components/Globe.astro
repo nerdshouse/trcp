@@ -23,12 +23,12 @@
 </style>
 
 <script>
-  import dots from '../data/globe-dots.json';
-
   const RAD = Math.PI / 180;
   const TILT = 20 * RAD;
   const START = -79 * RAD; // India faces the viewer first
   const SPEED = 3.2 * RAD; // per second
+  const MAX_PIXELS = 1800; // cap on the canvas edge, however large it is on screen
+  const FRAME_MS = 1000 / 30;
 
   const vec = (lon: number, lat: number) => {
     const l = lon * RAD;
@@ -36,20 +36,11 @@
     return [Math.cos(p) * Math.sin(l), Math.sin(p), Math.cos(p) * Math.cos(l)];
   };
 
-  const land = new Float32Array((dots.length / 2) * 3);
-  for (let i = 0, j = 0; i < dots.length; i += 2, j += 3) {
-    const v = vec(dots[i] / 10, dots[i + 1] / 10);
-    land[j] = v[0];
-    land[j + 1] = v[1];
-    land[j + 2] = v[2];
-  }
-
   const places = [
     { name: 'India', v: vec(78.9, 21.5) },
     { name: 'US', v: vec(-98.5, 39.5) },
   ];
 
-  // Great-circle path between the two places
   const arc: number[][] = [];
   {
     const [a, b] = [places[0].v, places[1].v];
@@ -67,29 +58,50 @@
     }
   }
 
+  // The coastline data is fetched the first time a globe comes into view.
+  let landPromise: Promise<Float32Array> | undefined;
+  const loadLand = () =>
+    (landPromise ??= import('../data/globe-dots.json').then(({ default: dots }) => {
+      const land = new Float32Array((dots.length / 2) * 3);
+      for (let i = 0, j = 0; i < dots.length; i += 2, j += 3) {
+        const v = vec(dots[i] / 10, dots[i + 1] / 10);
+        land[j] = v[0];
+        land[j + 1] = v[1];
+        land[j + 2] = v[2];
+      }
+      return land;
+    }));
+
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cosT = Math.cos(TILT);
   const sinT = Math.sin(TILT);
 
   for (const canvas of document.querySelectorAll<HTMLCanvasElement>('[data-globe]')) {
     const ctx = canvas.getContext('2d')!;
+    let land: Float32Array | undefined;
     let size = 0;
-    let dpr = 1;
-    let visible = true;
+    let scale = 1; // canvas pixels per CSS pixel
+    let visible = false;
     let spin = START;
     let last = 0;
     let frame = 0;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      size = Math.round(canvas.clientWidth * dpr);
+      const css = canvas.clientWidth;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      size = Math.round(Math.min(css * dpr, MAX_PIXELS));
+      scale = css ? size / css : 1;
       canvas.width = size;
       canvas.height = size;
     };
 
     const draw = (now: number) => {
       frame = 0;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      if (!land) return;
+      if (visible && !reduce) frame = requestAnimationFrame(draw);
+      if (last && now - last < FRAME_MS) return;
+
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       spin += SPEED * dt;
 
@@ -107,7 +119,6 @@
 
       ctx.clearRect(0, 0, size, size);
 
-      // Body
       const body = ctx.createRadialGradient(c - R * 0.4, c - R * 0.45, R * 0.05, c, c, R);
       body.addColorStop(0, '#1f3d2d');
       body.addColorStop(0.65, '#0e1f17');
@@ -117,11 +128,10 @@
       ctx.arc(c, c, R, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = 'rgba(206, 236, 210, 0.22)';
-      ctx.lineWidth = dpr;
+      ctx.lineWidth = scale;
       ctx.stroke();
 
-      // Land
-      const dot = Math.min(1.1 * dpr, Math.max(1, R / 300));
+      const dot = Math.min(1.1 * scale, Math.max(1, R / 300));
       ctx.fillStyle = '#d2ecd4';
       for (let j = 0; j < land.length; j += 3) {
         const x1 = land[j] * cosA + land[j + 2] * sinA;
@@ -133,8 +143,7 @@
       }
       ctx.globalAlpha = 1;
 
-      // Arc between India and the US
-      ctx.lineWidth = dpr;
+      ctx.lineWidth = scale;
       ctx.strokeStyle = 'rgba(226, 246, 228, 0.35)';
       for (let i = 1; i < arc.length; i++) {
         const p = project(arc[i - 1][0], arc[i - 1][1], arc[i - 1][2]);
@@ -147,38 +156,38 @@
         ctx.stroke();
       }
 
-      // The two places
-      ctx.font = `500 ${12 * dpr}px "Geist Variable", system-ui, sans-serif`;
+      ctx.font = `500 ${12 * scale}px "Geist Variable", system-ui, sans-serif`;
       ctx.textBaseline = 'middle';
       for (const place of places) {
         const p = project(place.v[0], place.v[1], place.v[2]);
         if (p[2] <= 0.08) continue;
-        const a = Math.min(1, p[2] * 3);
-        ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, p[2] * 3)})`;
         ctx.beginPath();
-        ctx.arc(p[0], p[1], 3.2 * dpr, 0, Math.PI * 2);
+        ctx.arc(p[0], p[1], 3.2 * scale, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillText(place.name, p[0] + 12 * dpr, p[1]);
+        ctx.fillText(place.name, p[0] + 12 * scale, p[1]);
       }
-
-      if (visible && !reduce) frame = requestAnimationFrame(draw);
     };
 
     const kick = () => {
+      last = 0;
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
     new ResizeObserver(() => {
       resize();
-      last = 0;
       kick();
     }).observe(canvas);
 
-    // Only animate while on screen
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      last = 0;
-      if (visible) kick();
-    }).observe(canvas);
+    // Only load and animate while on screen
+    new IntersectionObserver(
+      async ([entry]) => {
+        visible = entry.isIntersecting;
+        if (!visible) return;
+        land ??= await loadLand();
+        kick();
+      },
+      { rootMargin: '300px' },
+    ).observe(canvas);
   }
 </script>

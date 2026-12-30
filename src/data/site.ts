@@ -1,5 +1,3 @@
-// Everything that is likely to change lives here.
-
 export const site = {
   name: 'The Right Click Projects',
   description:
@@ -20,7 +18,6 @@ export const site = {
     accessKey: '',
   },
 
-  // Update this line when availability changes.
   availability: 'Fully booked through January 2027. Now accepting enquiries for February.',
 };
 
@@ -50,7 +47,7 @@ export const publications: {
   { name: 'Shark Tank India', slug: 'shark-tank-india', tall: true, dim: true },
   { name: 'The Economic Times', slug: 'the-economic-times' },
   { name: 'The Times of India', slug: 'the-times-of-india', zoom: 2.9 },
-  { name: 'Live Mint', slug: 'live-mint', dim: true },
+  { name: 'Mint', slug: 'live-mint', dim: true },
   { name: 'YourStory', slug: 'yourstory' },
   { name: 'Vogue India', slug: 'vogue-india' },
   { name: 'BBC Business World', slug: 'bbc-business-world' },
