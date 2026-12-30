@@ -20,7 +20,7 @@ const fullTitle = title ? `${title} · ${site.name}` : site.name;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#07110c" />
+    <meta name="theme-color" content="#f9f8f4" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -40,12 +40,6 @@ const fullTitle = title ? `${title} · ${site.name}` : site.name;
     <Closing />
 
     <script>
-      // The header turns to glass once the page has scrolled.
-      const header = document.querySelector('[data-header]');
-      const onScroll = () => header?.toggleAttribute('data-scrolled', window.scrollY > 8);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-
       // The eyes in the logo follow the cursor.
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const marks = [...document.querySelectorAll<SVGSVGElement>('[data-mark]')];

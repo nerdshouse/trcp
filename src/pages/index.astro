@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import Globe from '../components/Globe.astro';
 import SeenIn from '../components/SeenIn.astro';
 import Growth from '../components/Growth.astro';
 import Mark from '../components/Mark.astro';
@@ -12,7 +13,8 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
 ---
 
 <Layout>
-  <section class="night lines hero">
+  <section class="hero">
+    <Globe />
     <div class="wrap">
       <p class="small avail">{site.availability}</p>
       <h1>You hired your executives to lead, not to write content.</h1>
@@ -291,32 +293,57 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
 </script>
 
 <style>
-  /* Hero */
+  /* Hero: graph paper, with the globe in ink running off the right edge */
 
   .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     margin-top: -70px;
-    padding-top: calc(70px + clamp(56px, 7.5vw, 104px));
-    padding-bottom: clamp(32px, 4vw, 56px);
+    padding-top: calc(70px + clamp(40px, 5vw, 72px));
+    padding-bottom: clamp(32px, 4vw, 52px);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(rgb(20 40 28 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(20 40 28 / 0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    background-position: center top;
+    border-bottom: 1px solid rgb(20 40 28 / 0.08);
+  }
+
+  .hero :global(.globe) {
+    z-index: -1;
+    width: clamp(560px, 57vw, 900px);
+    right: clamp(-200px, -9vw, -40px);
+    top: 50%;
+    translate: 0 -47%;
+  }
+
+  /* Smaller and further off the edge where the text needs the room */
+  @media (max-width: 1199px) {
+    .hero :global(.globe) {
+      width: 52vw;
+      right: -16vw;
+    }
   }
 
   .avail {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
     color: var(--mute);
   }
 
   .hero h1 {
-    max-width: 13ch;
+    max-width: 14ch;
     font-size: clamp(2.25rem, 1.1rem + 4vw, 4rem);
   }
 
   .intro {
     display: grid;
     gap: 28px;
-    margin-top: clamp(24px, 3vw, 36px);
+    margin-top: clamp(24px, 3vw, 32px);
     max-width: 44ch;
     font-size: 1.0625em;
     line-height: 1.45;
-    color: rgb(255 255 255 / 0.82);
   }
 
   .actions {
@@ -324,7 +351,6 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     align-items: center;
     gap: 28px;
     font-size: 1rem;
-    color: var(--ink);
   }
 
   /* Stats */
@@ -332,27 +358,20 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
   .stats {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    margin-top: clamp(48px, 6vw, 80px);
-    padding: 0 clamp(20px, 2.6vw, 36px);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    background: rgb(255 255 255 / 0.04);
+    margin-top: clamp(32px, 4vw, 44px);
+    border-top: 1px solid var(--ink);
   }
 
   .stats div {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 20px 12px 20px 0;
-  }
-
-  .stats div:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--line);
+    padding: 20px 12px 0 0;
   }
 
   .stats dd {
     order: -1;
-    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.625rem);
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.375rem);
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.06em;
@@ -366,14 +385,23 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
   @media (min-width: 900px) {
     .stats {
       grid-template-columns: repeat(4, 1fr);
+      max-width: min(820px, 44vw); /* stops short of the globe */
+    }
+  }
+
+  /* On narrow screens the globe rises from the bottom edge instead */
+  @media (max-width: 899px) {
+    .hero {
+      padding-bottom: 58vw;
     }
 
-    .stats div {
-      padding-block: 28px;
-    }
-
-    .stats div:nth-child(-n + 2) {
-      border-bottom: 0;
+    .hero :global(.globe) {
+      width: 150vw;
+      right: auto;
+      left: 50%;
+      top: auto;
+      bottom: -98vw;
+      translate: -50% 0;
     }
   }
 

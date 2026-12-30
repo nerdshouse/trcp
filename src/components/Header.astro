@@ -11,7 +11,7 @@ const links = [
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
-<header class="header" data-header>
+<header class="header">
   <div class="bar">
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
       <Mark size={26} />
@@ -54,42 +54,20 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     max-width: calc(1200px - 2 * var(--pad));
     margin-inline: auto;
     padding-inline: 20px 22px;
-    border: 1px solid transparent;
+    border: 1px solid rgb(0 0 0 / 0.08);
     border-radius: 999px;
+    background: rgb(255 255 255 / 0.74);
     pointer-events: auto;
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
     backdrop-filter: blur(20px) saturate(1.6);
-    transition:
-      background-color 0.25s,
-      border-color 0.25s,
-      color 0.25s;
-  }
-
-  /* Over the dark top of the page: dark glass, white text */
-  .header:not([data-scrolled]) .bar {
-    --ink: #ffffff;
-    --bg: #07110c;
-    --mute: rgb(255 255 255 / 0.66);
-    color: var(--ink);
-    background: rgb(255 255 255 / 0.06);
-    border-color: rgb(255 255 255 / 0.14);
-  }
-
-  /* Once the page has scrolled: light glass, dark text */
-  .header[data-scrolled] .bar {
-    background: rgb(255 255 255 / 0.74);
-    border-color: rgb(0 0 0 / 0.08);
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .header:not([data-scrolled]) .bar {
-      background: #101c16;
-    }
-
-    .header[data-scrolled] .bar {
+    .bar {
       background: #ffffff;
     }
   }
+
 
   .brand {
     display: flex;
