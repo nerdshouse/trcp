@@ -1,6 +1,6 @@
 export const site = {
   name: 'Writual',
-  formerly: 'The Right Click Projects',
+  company: 'The Right Click Projects LLC',
   title: 'Writual | Executive communications for founders and leaders',
   description:
     "We're a boutique executive communications agency. We research your industry, develop original ideas and write content in each executive's voice.",

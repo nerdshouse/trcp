@@ -1,6 +1,6 @@
 # Writual
 
-Formerly The Right Click Projects.
+By The Right Click Projects LLC.
 
 Two-page static site built with [Astro](https://astro.build).
 
