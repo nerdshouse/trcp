@@ -3,11 +3,12 @@ import Layout from '../layouts/Layout.astro';
 import Growth from '../components/Growth.astro';
 import { work } from '../data/site';
 
-// One case opens the page at full width, the other two with a follower chart
-// sit side by side, and the rest follow as short rows.
-const lead = work.find((c) => c.featured)!;
-const pair = work.filter((c) => c.growth && !c.featured);
-const rest = work.filter((c) => !c.growth);
+// Each case is a card. As the page scrolls, a card stops near the top and the
+// next one slides up over it, so they gather into a stack. The featured case
+// comes first.
+const cards = [...work.filter((c) => c.featured), ...work.filter((c) => !c.featured)];
+const folio = (i: number) =>
+  `${String(i + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
 ---
 
 <Layout
@@ -20,68 +21,38 @@ const rest = work.filter((c) => !c.growth);
     </div>
   </section>
 
-  <div class="wrap list">
-    <article class="panel feature">
-      <div class="about">
-        <p class="small mute">{lead.who}</p>
-        <h2>{lead.title}</h2>
-        <p class="mute">{lead.text}</p>
-      </div>
-      <div class="proof">
-        <Growth from={lead.growth!.from} to={lead.growth!.to} />
-        <dl class="figures">
-          {
-            lead.figures!.map((f) => (
-              <div>
-                <dt class="small mute">{f.label}</dt>
-                <dd class="fig">{f.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </article>
-
-    <div class="pair">
-      {
-        pair.map((c) => (
-          <article class="panel card">
+  <div class="wrap stack">
+    {
+      cards.map((c, i) => (
+        <article class:list={['card', { plain: !c.figures }]} style={`--i:${i}`}>
+          <header>
             <p class="small mute">{c.who}</p>
-            <h2>{c.title}</h2>
-            <p class="mute">{c.text}</p>
-            <Growth from={c.growth!.from} to={c.growth!.to} />
-            <dl class="figures">
-              {c.figures!.map((f) => (
-                <div>
-                  <dt class="small mute">{f.label}</dt>
-                  <dd class="fig">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
-        ))
-      }
-    </div>
+            <p class="small mono folio">{folio(i)}</p>
+          </header>
 
-    <div class="rows">
-      {
-        rest.map((c) => (
-          <article class="row">
-            <div>
-              <p class="small mute">{c.who}</p>
+          <div class="body">
+            <div class="about">
               <h2>{c.title}</h2>
+              <p class="mute">{c.text}</p>
             </div>
-            <p class="mute">{c.text}</p>
+
             {c.figures && (
-              <dl class="panel stamp">
-                <dt class="small mute">{c.figures[0].label}</dt>
-                <dd class="fig">{c.figures[0].value}</dd>
-              </dl>
+              <div class="panel proof">
+                {c.growth && <Growth from={c.growth.from} to={c.growth.to} />}
+                <dl class:list={['figures', { solo: c.figures.length === 1 }]}>
+                  {c.figures.map((f) => (
+                    <div>
+                      <dt class="small mute">{f.label}</dt>
+                      <dd class="fig">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             )}
-          </article>
-        ))
-      }
-    </div>
+          </div>
+        </article>
+      ))
+    }
   </div>
 </Layout>
 
@@ -95,40 +66,58 @@ const rest = work.filter((c) => !c.growth);
     max-width: 12ch;
   }
 
-  .list {
+  .stack {
     display: grid;
-    gap: 16px;
+    gap: clamp(20px, 3vw, 40px);
     padding-bottom: var(--gap);
   }
 
-  h2 {
-    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
-    max-width: 18ch;
-  }
-
-  .panel :global(.mute) {
-    color: var(--panel-ink);
-  }
-
-  /* The lead case: the whole width, words left and proof right */
-  .feature {
+  /* Each card stops a little lower than the one before, so the top strip of
+     every earlier card stays in view behind it */
+  .card {
+    position: sticky;
+    top: calc(84px + var(--i) * 44px);
     display: grid;
-    gap: 32px 64px;
-    padding: clamp(24px, 3.6vw, 52px);
+    grid-template-rows: auto 1fr;
+    min-height: min(460px, 100svh - 330px);
+    border: 1px solid var(--line);
+    background: var(--bg);
   }
 
-  .feature .about {
+  .card header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 44px;
+    padding-inline: clamp(20px, 2.6vw, 36px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .folio {
+    color: var(--faint);
+  }
+
+  .body {
+    display: grid;
+    gap: 28px 64px;
+    align-items: center;
+    padding: clamp(24px, 3.2vw, 44px) clamp(20px, 2.6vw, 36px);
+  }
+
+  .about {
     display: grid;
     gap: 18px;
     align-content: start;
   }
 
-  .feature h2 {
-    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
-    max-width: 14ch;
+  h2 {
+    max-width: 15ch;
+    font-size: clamp(1.625rem, 1.15rem + 2vw, 2.625rem);
+    line-height: 1.06;
   }
 
-  .feature .about p:last-child {
+  .about p {
     max-width: 40ch;
   }
 
@@ -136,30 +125,13 @@ const rest = work.filter((c) => !c.growth);
     display: grid;
     gap: 28px;
     align-content: center;
-  }
-
-  /* Two more, side by side */
-  .pair {
-    display: grid;
-    gap: 16px;
-  }
-
-  .card {
-    display: grid;
-    gap: 18px;
-    align-content: start;
     padding: clamp(20px, 2.6vw, 36px);
   }
 
-  .card h2 {
-    min-height: 2.2em;
+  .panel :global(.mute) {
+    color: var(--panel-ink);
   }
 
-  .card :global(.growth) {
-    margin-top: 10px;
-  }
-
-  /* Figures: one size throughout, each under a thin orange rule */
   .figures {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -174,60 +146,43 @@ const rest = work.filter((c) => !c.growth);
     border-top: 1px solid var(--orange);
   }
 
-  .figures dd,
-  .stamp dd {
+  .figures dd {
     order: -1;
-    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
     line-height: 1;
     white-space: nowrap;
   }
 
-  /* The rest, as short rows */
-  .rows {
-    margin-top: clamp(16px, 2vw, 32px);
+  .figures.solo {
+    grid-template-columns: 1fr;
   }
 
-  .row {
-    display: grid;
-    gap: 16px 48px;
-    padding-block: clamp(24px, 3vw, 40px);
-    border-top: 1px solid var(--line);
-  }
-
-  .row:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .row > div {
-    display: grid;
+  .figures.solo div {
+    padding-top: 0;
+    border-top: 0;
     gap: 14px;
   }
 
-  .stamp {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 18px 20px;
-    justify-self: start;
+  .figures.solo dd {
+    font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
   }
 
   @media (min-width: 900px) {
-    .feature {
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-    }
-
-    .pair {
+    .body {
       grid-template-columns: 1fr 1fr;
     }
 
-    .row {
-      grid-template-columns: 5fr 4fr 3fr;
-      align-items: center;
+    .plain .body {
+      grid-template-columns: 1fr;
     }
+  }
 
-    .stamp {
-      justify-self: end;
+  /* On short or narrow screens six strips would leave no room for the card,
+     so the cards stack flush and only the newest shows */
+  @media (max-width: 899px), (max-height: 699px) {
+    .card {
+      top: 84px;
+      min-height: 0;
     }
   }
 </style>

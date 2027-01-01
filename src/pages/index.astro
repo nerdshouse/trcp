@@ -7,6 +7,7 @@ import Services from '../components/Services.astro';
 import About from '../components/About.astro';
 import Faq from '../components/Faq.astro';
 import Correction from '../components/Correction.astro';
+import Margin from '../components/Margin.astro';
 import { site, stats, steps, work } from '../data/site';
 
 const results = work.filter((c) => c.growth);
@@ -39,13 +40,15 @@ const results = work.filter((c) => c.growth);
 
   <SeenIn />
 
-  <section class="wrap section norule">
+  <section class="wrap section tone smoke">
     <h2 class="wide">
       The people who know your business best have the least time to write about it.
     </h2>
     <Correction />
+  </section>
 
-    <h2 class="wide next">
+  <section class="wrap section">
+    <h2 class="wide">
       You provide the expertise. We take care of everything that turns it into content.
     </h2>
     <ol class="cols four">
@@ -71,6 +74,8 @@ const results = work.filter((c) => c.growth);
       </div>
     </div>
   </section>
+
+  <Margin />
 
   <Services />
 
@@ -137,8 +142,8 @@ const results = work.filter((c) => c.growth);
   }
 
   .hero h1 {
-    max-width: 16ch;
-    font-size: clamp(2.125rem, 1.1rem + 3.4vw, 3.5rem);
+    max-width: 15ch;
+    font-size: clamp(2.125rem, 1.1rem + 3.2vw, 3.375rem);
   }
 
   .intro {
@@ -213,10 +218,6 @@ const results = work.filter((c) => c.growth);
     max-width: 22ch;
   }
 
-  .next {
-    margin-top: clamp(56px, 7vw, 96px);
-  }
-
   .cols {
     display: grid;
     gap: 32px 40px;
@@ -274,7 +275,7 @@ const results = work.filter((c) => c.growth);
     font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
     font-weight: 500;
     line-height: 1.15;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     margin-bottom: 14px;
     max-width: 20ch;
   }
@@ -340,7 +341,7 @@ const results = work.filter((c) => c.growth);
     font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
     font-weight: 500;
     line-height: 1.15;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     min-height: 3.45em;
   }
 
