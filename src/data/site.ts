@@ -78,6 +78,7 @@ export const steps = [
 export const services = [
   {
     title: 'Executive Ghostwriting & Thought Leadership',
+    mark: 'entire leadership teams', // the phrase picked out with the highlighter
     text: [
       'We work with founders, CEOs and entire leadership teams to establish their voices online.',
       'Every week, we research your industry, identify relevant conversations, develop ideas with your executives and write content that reflects their experience and opinions.',
@@ -92,6 +93,7 @@ export const services = [
   },
   {
     title: 'Book Ghostwriting',
+    mark: 'a manuscript that sounds like you', // the phrase picked out with the highlighter
     text: [
       'You have years of experience and an idea worth turning into a book. We help you organise your thoughts, conduct research and develop a manuscript that sounds like you.',
     ],
@@ -105,6 +107,7 @@ export const services = [
   },
   {
     title: 'Technical Writing & White Papers',
+    mark: 'explain them clearly', // the phrase picked out with the highlighter
     text: [
       'We spend time understanding complex industries, products and technologies so we can explain them clearly to the people who need to understand them.',
     ],
@@ -118,6 +121,7 @@ export const services = [
   },
   {
     title: 'Blogs & SEO Content',
+    mark: 'get discovered', // the phrase picked out with the highlighter
     text: [
       'We combine search intent, keyword research and subject knowledge to write content that helps businesses get discovered and gives readers useful answers.',
     ],
@@ -131,6 +135,7 @@ export const services = [
   },
   {
     title: 'PR & Media Communications',
+    mark: 'communicate their expertise clearly', // the phrase picked out with the highlighter
     text: [
       'We work with executives, marketing teams and PR professionals to develop stories and articles that communicate their expertise clearly.',
     ],

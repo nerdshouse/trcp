@@ -28,23 +28,30 @@ import { site } from '../data/site';
       I believe people who have spent years building businesses should have{' '}
       <mark>a bigger voice in their industries.</mark>
     </p>
+    <div class="cols">
+      <div>
     <p>
-      I've spent most of the last decade working in communications, including leading{' '}
-      a World Bank project with a state government in India.
+      I've spent most of the last decade working in communications, including{' '}
+      <mark>leading a World Bank project with a state government in India</mark>.
     </p>
     <p>
-      For the past 4 years, I've worked exclusively with marketing teams and senior executives to
-      build their thought leadership on LinkedIn and X.
+      For the past 4 years, I've worked exclusively with <mark>marketing teams</mark> and{' '}
+      <mark>senior executives</mark> to build their thought leadership on LinkedIn and X.
     </p>
     <p>
-      Together, we've worked with 40+ clients, written 6,000 LinkedIn and X posts,
-      hundreds of articles and newsletters, and contributed to 4 books with authors in
-      India and the US.
+      Together, we've worked with <mark>40+ clients</mark>, written{' '}
+      <mark>6,000 LinkedIn and X posts</mark>,{' '}
+      <mark>hundreds of articles and newsletters</mark>, and contributed to <mark>4 books</mark>{' '}
+      with authors in India and the US.
     </p>
+      </div>
+      <div>
     <p><strong>We've deliberately kept our team boutique.</strong></p>
     <p>
-      Good writing starts with asking the right questions, thinking for ourselves and understanding
-      the person we're writing for.
+      <mark
+        >Good writing starts with asking the right questions, thinking for ourselves and
+        understanding the person we're writing for.</mark
+      >
     </p>
     <p>
       When you work with us, you work directly with the same dedicated team. Every conversation,
@@ -54,6 +61,8 @@ import { site } from '../data/site';
       Over time, we want to become the people you turn to when you want to explore an idea, share an
       opinion or communicate an important decision.
     </p>
+      </div>
+    </div>
     <p>
       <strong
         >You've spent years earning your point of view. We'd love to help you{' '}
@@ -129,6 +138,13 @@ import { site } from '../data/site';
     align-content: start;
   }
 
+  .cols,
+  .cols > div {
+    display: grid;
+    gap: 1.1em;
+    align-content: start;
+  }
+
   .letter h3 {
     font-size: 0.875rem;
     font-weight: 400;
@@ -172,6 +188,75 @@ import { site } from '../data/site';
   @media (min-width: 900px) {
     .about {
       grid-template-columns: 5fr 7fr;
+    }
+
+    /* Her portrait holds its place if the letter runs longer than it */
+    .portrait {
+      position: sticky;
+      top: 96px;
+      align-self: start;
+    }
+  }
+
+  /* Wide screens: the heading runs across the top, and beneath it the photo
+     and the letter share one row, so their top and bottom edges line up.
+     The letter spreads over two columns. */
+  @media (min-width: 1200px) {
+    .about {
+      grid-template-columns: 380px 1fr;
+      gap: clamp(28px, 3vw, 44px) clamp(56px, 6vw, 96px);
+    }
+
+    .portrait {
+      display: contents;
+    }
+
+    .portrait h2 {
+      grid-column: 1 / -1;
+      max-width: none;
+    }
+
+    /* The photo fills whatever height the letter needs, so the caption and
+       her closing line always finish on the same line */
+    figure {
+      grid-column: 1;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      margin-top: 0;
+    }
+
+    figure img {
+      height: 100%;
+      min-height: 0;
+      object-fit: cover;
+      object-position: 50% 30%;
+    }
+
+    .letter {
+      grid-column: 2;
+      grid-row: 2;
+      grid-template-rows: auto auto 1fr auto;
+      max-width: none;
+    }
+
+    .letter h3 {
+      margin-top: -0.3em; /* brings the top of the letters level with the photo */
+    }
+
+    .belief {
+      max-width: 30ch;
+    }
+
+    .cols {
+      grid-template-columns: 1fr 1fr;
+      gap: 0 clamp(32px, 3.5vw, 56px);
+      margin-top: 0.6em;
+    }
+
+    /* Her closing line sits on the same line as the caption under the photo */
+    .letter > p:last-child {
+      align-self: end;
     }
   }
 </style>

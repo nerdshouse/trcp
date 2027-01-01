@@ -139,7 +139,7 @@ h3 {
 
 .wrap {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1440px; /* wide enough to fill a laptop screen; text blocks keep their own measure */
   margin-inline: auto;
   padding-inline: var(--pad);
 }

@@ -1,5 +1,11 @@
 ---
 import { services } from '../data/site';
+
+// Splits a paragraph around the service's highlighted phrase, if it is in it.
+const split = (text: string, mark: string) => {
+  const at = text.indexOf(mark);
+  return at < 0 ? [text] : [text.slice(0, at), mark, text.slice(at + mark.length)];
+};
 ---
 
 <section class="wrap section tone black" id="services">
@@ -45,9 +51,16 @@ import { services } from '../data/site';
             </h3>
             <div class="body" id={`svc-body-${i}`}>
               <div class="copy">
-                {s.text.map((t) => (
-                  <p>{t}</p>
-                ))}
+                {s.text.map((t) => {
+                  const [before, marked, after] = split(t, s.mark);
+                  return (
+                    <p>
+                      {before}
+                      {marked && <mark>{marked}</mark>}
+                      {after}
+                    </p>
+                  );
+                })}
               </div>
               <ul>
                 {s.items.map((item) => (
@@ -66,6 +79,17 @@ import { services } from '../data/site';
 <script>
   // Services: clicking or focusing a name shows its panel (desktop).
   for (const root of document.querySelectorAll('[data-tabs]')) {
+    // The highlighter waits until the section is in view.
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        root.toggleAttribute('data-seen', true);
+        seen.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    seen.observe(root);
+
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const panels = [...root.querySelectorAll<HTMLElement>('.svc-panel')];
 
@@ -201,6 +225,32 @@ import { services } from '../data/site';
     gap: 12px;
     max-width: 52ch;
     color: var(--panel-ink);
+  }
+
+  /* One phrase per service under the highlighter: orange, with the words in
+     black, drawn each time its panel is shown */
+  .copy mark {
+    padding: 0.04em 0.16em;
+    color: #111111;
+    background: linear-gradient(var(--orange), var(--orange)) no-repeat 0 50% / 100% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .copy mark {
+      color: inherit;
+      background-size: 0% 100%;
+    }
+
+    :global(.js) [data-seen] .svc-panel[data-active] .copy mark,
+    :global(.js) .svc-panel[data-open] .copy mark {
+      color: #111111;
+      background-size: 100% 100%;
+      transition:
+        background-size 0.6s cubic-bezier(0.3, 0, 0.2, 1) 0.15s,
+        color 0.3s 0.3s;
+    }
   }
 
   .svc-panel ul {
