@@ -322,11 +322,11 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     padding-bottom: clamp(32px, 4vw, 52px);
     background-color: var(--paper);
     background-image:
-      linear-gradient(rgb(20 40 28 / 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(20 40 28 / 0.06) 1px, transparent 1px);
+      linear-gradient(rgb(17 17 17 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(17 17 17 / 0.06) 1px, transparent 1px);
     background-size: 60px 60px;
     background-position: center top;
-    border-bottom: 1px solid rgb(20 40 28 / 0.08);
+    border-bottom: 1px solid rgb(17 17 17 / 0.08);
   }
 
   .hero :global(.globe) {
@@ -387,7 +387,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     margin-top: clamp(32px, 4vw, 44px);
-    border-top: 1px solid var(--green);
+    border-top: 1px solid var(--orange);
   }
 
   .stats div {
@@ -486,7 +486,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     gap: 10px;
     align-content: start;
     padding-top: 22px;
-    border-top: 1px solid var(--green);
+    border-top: 1px solid var(--orange);
   }
 
   .cols h3 {
@@ -498,7 +498,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     font-size: 0.875rem;
     line-height: 1;
     margin-bottom: clamp(20px, 3vw, 40px);
-    color: var(--green-ink);
+    color: var(--rust);
   }
 
   @media (min-width: 700px) {
@@ -558,7 +558,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
   }
 
   .ticks .on {
-    background: var(--green);
+    background: var(--orange);
   }
 
   @media (min-width: 900px) {

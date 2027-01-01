@@ -1,5 +1,4 @@
 ---
-import Mark from './Mark.astro';
 import { site } from '../data/site';
 ---
 
@@ -67,10 +66,9 @@ import { site } from '../data/site';
   </section>
 
   <footer class="wrap footer">
-    <a class="brand" href="/" aria-label={`${site.name}, home`}>
-      <Mark size={22} />
-      <span>{site.name}</span>
-    </a>
+    <p class="brand">
+      <a href="/">{site.name}</a><span class="mute">, formerly {site.formerly}</span>
+    </p>
     <nav aria-label="Footer">
       <a href="/#services">Services</a>
       <a href="/work">Work</a>
@@ -160,7 +158,7 @@ import { site } from '../data/site';
   .closing {
     border: 1px solid rgb(255 255 255 / 0.9);
     border-radius: 20px;
-    background: rgb(255 255 255 / 0.62);
+    background: rgb(255 255 255 / 0.66);
     display: grid;
     gap: 40px 72px;
     padding: clamp(24px, 3.6vw, 52px);
@@ -337,12 +335,11 @@ import { site } from '../data/site';
   }
 
   .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 600;
     font-size: 0.9375rem;
-    letter-spacing: -0.03em;
+  }
+
+  .brand a {
+    font-weight: 600;
   }
 
   /* The name across the full width, fading out and cut off by the bottom edge */
@@ -350,20 +347,21 @@ import { site } from '../data/site';
     height: 0.72em;
     overflow: hidden;
     margin-top: clamp(8px, 2vw, 32px);
-    font-size: 9.4vw;
-    font-weight: 600;
+    font-family: var(--serif);
+    font-size: 16vw;
+    font-weight: 300;
     line-height: 0.92;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.04em;
     text-align: center;
     white-space: nowrap;
-    color: rgb(20 60 36 / 0.1);
+    color: rgb(196 52 9 / 0.12);
     user-select: none;
   }
 
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     .wordmark {
       color: transparent;
-      background: linear-gradient(rgb(20 60 36 / 0.2), rgb(20 60 36 / 0.02) 72%);
+      background: linear-gradient(rgb(196 52 9 / 0.26), rgb(196 52 9 / 0.02) 72%);
       -webkit-background-clip: text;
       background-clip: text;
     }

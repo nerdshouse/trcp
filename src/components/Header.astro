@@ -1,5 +1,4 @@
 ---
-import Mark from './Mark.astro';
 import { site } from '../data/site';
 
 const links = [
@@ -14,8 +13,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 <header class="header">
   <div class="bar">
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
-      <Mark size={26} />
-      <span>{site.name}</span>
+      <img src="/writual-logo.svg" alt="" width="140" height="40" />
     </a>
     <nav aria-label="Main">
       {
@@ -57,7 +55,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     padding-inline: 20px 22px;
     border: 1px solid rgb(0 0 0 / 0.08);
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.74);
+    background: rgb(255 255 255 / 0.82);
     pointer-events: auto;
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
     backdrop-filter: blur(20px) saturate(1.6);
@@ -73,11 +71,12 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: -0.035em;
-    white-space: nowrap;
+  }
+
+  .brand img {
+    display: block;
+    width: 140px; /* the smallest size the full logo is drawn for */
+    height: auto;
   }
 
   nav {
@@ -110,12 +109,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
   @media (max-width: 760px) {
     .nav:not(.keep) {
-      display: none;
-    }
-  }
-
-  @media (max-width: 460px) {
-    .brand span {
       display: none;
     }
   }
