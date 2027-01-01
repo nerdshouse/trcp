@@ -194,20 +194,21 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     <div class="letter">
       <h3>Hi, I'm Tanisha, Co-founder & CEO.</h3>
       <p class="belief">
-        I believe people who have spent years building businesses should have a bigger voice in their
-        industries.
+        I believe people who have spent years building businesses should have{' '}
+        <mark>a bigger voice in their industries.</mark>
       </p>
       <p>
-        I've spent most of the last decade working in communications, including leading a World Bank
-        project with a state government in India.
+        I've spent most of the last decade working in communications, including leading{' '}
+        <mark>a World Bank project</mark> with a state government in India.
       </p>
       <p>
         For the past 4 years, I've worked exclusively with marketing teams and senior executives to
         build their thought leadership on LinkedIn and X.
       </p>
       <p>
-        Together, we've worked with 40+ clients, written 6,000 LinkedIn and X posts, hundreds of
-        articles and newsletters, and contributed to 4 books with authors in India and the US.
+        Together, we've worked with <mark>40+ clients</mark>, written 6,000 LinkedIn and X posts,
+        hundreds of articles and newsletters, and contributed to <mark>4 books</mark> with authors in
+        India and the US.
       </p>
       <p><strong>We've deliberately kept our team boutique.</strong></p>
       <p>
@@ -215,7 +216,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
         the person we're writing for.
       </p>
       <p>
-        When you work with us, you work directly with the same dedicated team. Every conversation,
+        When you work with us, you work directly with <mark>the same dedicated team.</mark> Every conversation,
         every piece of feedback and every week of research helps us understand your business better.
       </p>
       <p>
@@ -224,7 +225,8 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
       </p>
       <p>
         <strong
-          >You've spent years earning your point of view. We'd love to help you become known for it.</strong
+          >You've spent years earning your point of view. We'd love to help you{' '}
+          <mark>become known for it.</mark></strong
         >
       </p>
     </div>
@@ -300,6 +302,20 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
       });
     });
   }
+
+  // The highlighted phrases in the letter are marked as each one comes into view.
+  const marks = document.querySelectorAll<HTMLElement>('.letter mark');
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.toggleAttribute('data-on', true);
+        seen.unobserve(e.target);
+      }
+    },
+    { threshold: 1, rootMargin: '0px 0px -18% 0px' },
+  );
+  marks.forEach((m) => seen.observe(m));
 
   // FAQ: the later questions stay folded away until asked for.
   for (const faq of document.querySelectorAll<HTMLElement>('[data-faq]')) {
@@ -891,6 +907,26 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
 
   .letter strong {
     font-weight: 600;
+  }
+
+  /* A few phrases get a stroke of highlighter, drawn once as they scroll into view */
+  .letter mark {
+    padding: 0.04em 0.06em;
+    color: inherit;
+    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 100% / 100% 88%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .letter mark {
+      background-size: 0% 88%;
+      transition: background-size 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    :global(.js) .letter mark[data-on] {
+      background-size: 100% 88%;
+    }
   }
 
   @media (min-width: 900px) {

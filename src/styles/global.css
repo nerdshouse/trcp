@@ -11,6 +11,7 @@
   /* Brand book: orange is the one colour; rust is the same orange for small words */
   --orange: #ff4a1c;
   --rust: #c43409;
+  --marker: #ffd2c3; /* the orange, as a highlighter */
   --tint: #f4f4f2; /* smoke, the quiet background for panels */
   --panel: #f4f4f2;
   --panel-ink: #3d3d3a;
