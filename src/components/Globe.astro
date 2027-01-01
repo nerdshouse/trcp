@@ -6,7 +6,6 @@
 
 <div class="globe" aria-hidden="true">
   <canvas data-globe></canvas>
-  <div class="grab" data-grab></div>
 </div>
 
 <style>
@@ -22,23 +21,6 @@
     height: 100%;
   }
 
-  /* The disc itself can be dragged with a mouse; touch is left for scrolling */
-  .grab {
-    position: absolute;
-    inset: 6%;
-    border-radius: 50%;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .grab {
-      pointer-events: auto;
-      cursor: grab;
-    }
-
-    .grab[data-dragging] {
-      cursor: grabbing;
-    }
-  }
 </style>
 
 <script>
@@ -114,7 +96,6 @@
     let spin = START;
     let last = 0;
     let frame = 0;
-    let dragging = false;
     let arcStart = 0;
 
     const resize = () => {
@@ -130,11 +111,11 @@
       frame = 0;
       if (!land) return;
       if (visible && !reduce) frame = requestAnimationFrame(draw);
-      if (last && now - last < FRAME_MS && !dragging) return;
+      if (last && now - last < FRAME_MS) return;
 
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-      if (!dragging) spin += SPEED * dt;
+      spin += SPEED * dt;
       arcStart ||= now;
       const drawn = reduce ? 1 : 1 - (1 - Math.min(1, (now - arcStart) / ARC_MS)) ** 3;
       const arcEnd = Math.round(drawn * 96);
@@ -192,7 +173,7 @@
         }
       }
 
-      ctx.font = `500 ${12 * scale}px "Geist Variable", system-ui, sans-serif`;
+      ctx.font = `500 ${12 * scale}px "Hanken Grotesk Variable", system-ui, sans-serif`;
       ctx.textBaseline = 'middle';
       for (const place of places) {
         const p = project(place.v[0], place.v[1], place.v[2]);
@@ -210,27 +191,6 @@
       last = 0;
       if (!frame) frame = requestAnimationFrame(draw);
     };
-
-    const grab = canvas.parentElement!.querySelector<HTMLElement>('[data-grab]')!;
-    let lastX = 0;
-    grab.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      lastX = e.clientX;
-      grab.setPointerCapture(e.pointerId);
-      grab.toggleAttribute('data-dragging', true);
-    });
-    grab.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      spin += (e.clientX - lastX) / (canvas.clientWidth * 0.44);
-      lastX = e.clientX;
-      if (!frame) frame = requestAnimationFrame(draw);
-    });
-    const release = () => {
-      dragging = false;
-      grab.removeAttribute('data-dragging');
-    };
-    grab.addEventListener('pointerup', release);
-    grab.addEventListener('pointercancel', release);
 
     new ResizeObserver(() => {
       resize();

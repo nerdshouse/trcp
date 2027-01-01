@@ -1,0 +1,288 @@
+---
+import { services } from '../data/site';
+---
+
+<section class="wrap section" id="services">
+  <div class="head">
+    <h2>What we write.</h2>
+    <p class="mute">
+      From a CEO's LinkedIn post to a technical white paper, we bring research, industry knowledge
+      and experienced writing to every piece of content.
+    </p>
+  </div>
+
+  <div class="svc" data-tabs>
+    <div class="tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
+      {
+        services.map((s, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${i}`}
+            aria-controls={`svc-${i}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+            {s.title}
+          </button>
+        ))
+      }
+    </div>
+    <div class="panels">
+      {
+        services.map((s, i) => (
+          <article
+            class="panel svc-panel"
+            id={`svc-${i}`}
+            data-active={i === 0 ? '' : undefined}
+          >
+            <h3>
+              <button type="button" aria-controls={`svc-body-${i}`}>
+                {s.title}
+                <span class="mono" aria-hidden="true" />
+              </button>
+            </h3>
+            <div class="body" id={`svc-body-${i}`}>
+              <div class="copy">
+                {s.text.map((t) => (
+                  <p>{t}</p>
+                ))}
+              </div>
+              <ul>
+                {s.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              {s.note && <p class="small note">{s.note}</p>}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  // Services: clicking or focusing a name shows its panel (desktop).
+  for (const root of document.querySelectorAll('[data-tabs]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.svc-panel')];
+
+    // The names only act as tabs on wide screens; on phones each panel opens on tap.
+    const wide = window.matchMedia('(min-width: 900px)');
+    const setRoles = () =>
+      panels.forEach((p, i) => {
+        if (wide.matches) {
+          p.setAttribute('role', 'tabpanel');
+          p.setAttribute('aria-labelledby', tabs[i].id);
+        } else {
+          p.removeAttribute('role');
+          p.removeAttribute('aria-labelledby');
+        }
+      });
+    wide.addEventListener('change', setRoles);
+    setRoles();
+
+    const select = (index: number) => {
+      tabs.forEach((t, i) => {
+        t.setAttribute('aria-selected', String(i === index));
+        t.tabIndex = i === index ? 0 : -1;
+      });
+      panels.forEach((p, i) => p.toggleAttribute('data-active', i === index));
+    };
+
+    panels.forEach((p) => {
+      const button = p.querySelector<HTMLButtonElement>('h3 button')!;
+      button.setAttribute('aria-expanded', 'false');
+      button.addEventListener('click', () => {
+        button.setAttribute('aria-expanded', String(p.toggleAttribute('data-open')));
+      });
+    });
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('focus', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        tabs[(i + step + tabs.length) % tabs.length].focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  /* Services */
+
+  .svc {
+    display: grid;
+    gap: 16px 48px;
+  }
+
+  .tabs {
+    display: none;
+  }
+
+  .panels {
+    display: grid;
+    gap: 16px;
+  }
+
+  .svc-panel {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+    padding: clamp(22px, 2.8vw, 40px);
+  }
+
+  .svc-panel h3 {
+    font-size: clamp(1.125rem, 1rem + 0.8vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .svc-panel h3 button {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    color: inherit;
+  }
+
+  .body {
+    display: grid;
+    gap: 24px;
+  }
+
+  /* Phones: names only, each opens on tap */
+  @media (max-width: 899px) {
+    :global(.js) .panels {
+      gap: 8px;
+    }
+
+    :global(.js) .svc-panel {
+      padding: 18px 20px;
+      border-radius: 0;
+    }
+
+    :global(.js) .svc-panel h3 button {
+      cursor: pointer;
+    }
+
+    :global(.js) .svc-panel h3 span::before {
+      content: '+';
+    }
+
+    :global(.js) .svc-panel[data-open] h3 span::before {
+      content: '−';
+    }
+
+    :global(.js) .svc-panel:not([data-open]) .body {
+      display: none;
+    }
+
+    :global(.js) .svc-panel[data-open] {
+      padding-bottom: 22px;
+    }
+  }
+
+  .copy {
+    display: grid;
+    gap: 12px;
+    max-width: 52ch;
+    color: var(--panel-ink);
+  }
+
+  .svc-panel ul {
+    display: grid;
+    gap: 0 32px;
+    font-size: 0.9375em;
+  }
+
+  .svc-panel li {
+    padding-block: 10px;
+    border-top: 1px solid rgb(0 0 0 / 0.1);
+  }
+
+  .note {
+    color: var(--panel-ink);
+  }
+
+  @media (min-width: 620px) {
+    .svc-panel ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .svc {
+      grid-template-columns: 5fr 7fr;
+      align-items: start;
+    }
+
+    .tabs {
+      display: grid;
+    }
+
+    .tabs button {
+      display: grid;
+      grid-template-columns: 3ch 1fr;
+      gap: 16px;
+      align-items: baseline;
+      padding: 16px 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+      background: none;
+      font: inherit;
+      font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.25rem);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      text-align: left;
+      color: var(--faint);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .tabs button:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs button span {
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .tabs button[aria-selected='true'] {
+      color: var(--ink);
+    }
+
+    /* Panels share one cell so the block keeps the height of the tallest */
+    :global(.js) .svc-panel {
+      grid-area: 1 / 1;
+      transition:
+        opacity 0.3s,
+        visibility 0.3s;
+    }
+
+    :global(.js) .svc-panel:not([data-active]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    :global(.js) .svc-panel h3 {
+      display: none;
+    }
+  }
+</style>

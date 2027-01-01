@@ -3,7 +3,7 @@ export const site = {
   company: 'The Right Click Projects LLC',
   title: 'Writual | Executive communications for founders and leaders',
   description:
-    "We're a boutique executive communications agency. We research your industry, develop original ideas and write content in each executive's voice.",
+    "We're an executive communications agency. We research your industry, develop original ideas and write content in each executive's voice.",
 
   email: 'hi@tanishavenkani.com',
   linkedin: 'https://www.linkedin.com/in/tanishavenkani/',
@@ -21,13 +21,11 @@ export const site = {
     accessKey: '',
   },
 
-  availability: 'Fully booked through January 2027. Now accepting enquiries for February.',
 };
 
 export const stats = [
   { value: '10M+', label: 'Impressions generated' },
-  { value: '6,000+', label: 'LinkedIn & X posts written' },
-  { value: '94%', label: 'Year-on-year client retention' },
+  { value: '6,000', label: 'LinkedIn & X posts written' },
   { value: '40+', label: 'Clients served' },
 ];
 
@@ -50,27 +48,12 @@ export const publications: {
   { name: 'Shark Tank India', slug: 'shark-tank-india', tall: true, dim: true },
   { name: 'The Economic Times', slug: 'the-economic-times' },
   { name: 'The Times of India', slug: 'the-times-of-india', zoom: 2.9 },
-  { name: 'Mint', slug: 'live-mint', dim: true },
+  { name: 'Mint', slug: 'mint', dim: true },
   { name: 'YourStory', slug: 'yourstory' },
   { name: 'Vogue India', slug: 'vogue-india' },
   { name: 'BBC Business World', slug: 'bbc-business-world' },
   { name: 'Entrepreneur India', slug: 'entrepreneur-india' },
   { name: 'BusinessLine', slug: 'businessline' },
-];
-
-export const problems = [
-  {
-    title: "Your executives don't have the time.",
-    text: "They're busy running businesses, leading teams and making decisions. Writing regularly rarely makes it to the top of their list.",
-  },
-  {
-    title: 'Your marketing team is already stretched.',
-    text: 'Managing the individual voices of an entire leadership team is a job in itself.',
-  },
-  {
-    title: "Generic content doesn't sound like you.",
-    text: "Producing content is easy. Understanding an executive's experience, opinions and way of thinking takes time.",
-  },
 ];
 
 export const steps = [
@@ -149,7 +132,7 @@ export const services = [
   {
     title: 'PR & Media Communications',
     text: [
-      'We work with executives, marketing teams and PR professionals to develop compelling stories and articles that communicate their expertise clearly.',
+      'We work with executives, marketing teams and PR professionals to develop stories and articles that communicate their expertise clearly.',
     ],
     items: [
       'Bylined media articles',
@@ -172,24 +155,24 @@ export const faqs = [
     a: 'We spend more time with your executives initially to understand their business and voice. Over time, we become more independent in researching topics, developing ideas and writing content.',
   },
   {
-    q: 'Do we need to come up with all the content ideas?',
-    a: 'No. We research your industry every week, follow relevant conversations and bring ideas to you. We work together to develop perspectives worth sharing.',
-  },
-  {
-    q: 'Can you work with our existing marketing team?',
-    a: 'Absolutely. We work alongside your team, aligning executive communications with your marketing strategy, business goals and company messaging.',
-  },
-  {
-    q: 'Do you write beyond LinkedIn?',
-    a: 'Yes. We write X posts, articles, newsletters, B2B blogs, white papers, media articles, executive communications and books.',
-  },
-  {
     q: 'How do you handle confidentiality?',
     a: 'We respect client confidentiality, sign NDAs when required and never publish sensitive business information without approval.',
   },
   {
     q: 'How much does it cost to work with you?',
     a: 'Our pricing depends on the number of executives, scope of work and type of content required. We discuss this during our introductory call.',
+  },
+  {
+    q: 'Do we need to come up with all the content ideas?',
+    a: 'No. We research your industry every week, follow relevant conversations and bring ideas to you. We work together to develop perspectives worth sharing.',
+  },
+  {
+    q: 'Can you work with our existing marketing team?',
+    a: 'Yes. We work alongside your team, aligning executive communications with your marketing strategy, business goals and company messaging.',
+  },
+  {
+    q: 'Do you write beyond LinkedIn?',
+    a: 'Yes. We write X posts, articles, newsletters, B2B blogs, white papers, media articles, executive communications and books.',
   },
 ];
 
@@ -200,6 +183,7 @@ export const work: {
   who: string;
   title: string;
   text: string;
+  featured?: boolean; // opens the Work page at full width
   growth?: Growth;
   figures?: Figure[];
 }[] = [
@@ -223,6 +207,7 @@ export const work: {
   {
     who: 'VP Global Sales · Series B B2B SaaS · US',
     title: 'Turning sales expertise into industry recognition.',
+    featured: true,
     text: 'Built credibility among sales professionals and helped create warmer conversations with potential customers.',
     growth: { from: { label: 'Start', value: 5700 }, to: { label: 'Month 13', value: 12651 } },
     figures: [
@@ -243,14 +228,13 @@ export const work: {
     ],
   },
   {
+    who: 'Authors & business leaders · India & US',
+    title: 'Four books with authors in India and the US.',
+    text: 'Helping authors develop their ideas, organise their research and communicate their knowledge through long-form writing.',
+  },
+  {
     who: 'Founder · PR & Communications · US',
     title: 'Helping a communications expert share her own expertise.',
     text: "Research-led articles and media content that communicate the founder's perspectives and industry knowledge.",
-  },
-  {
-    who: 'Authors & business leaders · India & US',
-    title: 'Turning years of experience into books.',
-    text: 'Helping authors develop their ideas, organise their research and communicate their knowledge through long-form writing.',
-    figures: [{ value: '4 books', label: 'Contributed to across India and the US' }],
   },
 ];

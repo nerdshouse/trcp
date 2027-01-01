@@ -1,0 +1,207 @@
+---
+// The correction: a tired sentence is typed out, its filler is struck through,
+// and the better line is left. The sentences and the margin note are the
+// examples given in the brand book.
+type Part = [text: string, marked?: boolean];
+
+const examples: { before: Part[]; after: Part[]; note: string }[] = [
+  {
+    before: [['We are '], ['thrilled to announce that we are ', true], ['opening in Dubai.']],
+    after: [['We are opening in Dubai.']],
+    note: '',
+  },
+  {
+    before: [['At '], ['the end of the day', true], [', the customer '], ['is king', true], ['.']],
+    after: [['At '], ['6 pm', true], [', the customer '], ['called me', true], ['.']],
+    note: 'You said this better on the phone.',
+  },
+];
+
+const text = (parts: Part[]) => parts.map(([t]) => t).join('');
+---
+
+<figure class="fix" data-fix data-examples={JSON.stringify(examples)}>
+  <figcaption class="sr">
+    {examples.map((e) => `"${text(e.before)}" becomes "${text(e.after)}"`).join('. ')}.
+  </figcaption>
+  <div class="page" aria-hidden="true">
+    <p class="note" data-note></p>
+    <p class="line" data-line data-struck>
+      {examples[0].before.map(([t, cut]) => (cut ? <s>{t}</s> : <span>{t}</span>))}
+    </p>
+  </div>
+</figure>
+
+<script>
+  type Part = [string, boolean?];
+  type Example = { before: Part[]; after: Part[]; note: string };
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  const build = (parts: Part[], tag: string) =>
+    parts.map(([t, marked]) => {
+      const el = document.createElement(marked ? tag : 'span');
+      el.textContent = t;
+      return el;
+    });
+
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-fix]')) {
+    if (reduce) continue; // the struck-through sentence is already on the page
+
+    const examples: Example[] = JSON.parse(fig.dataset.examples!);
+    const line = fig.querySelector<HTMLElement>('[data-line]')!;
+    const note = fig.querySelector<HTMLElement>('[data-note]')!;
+
+    // Only runs while it is on screen.
+    let visible = false;
+    let wake = () => {};
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) wake();
+      },
+      { threshold: 0.5 },
+    ).observe(fig);
+    const onScreen = () => (visible ? Promise.resolve() : new Promise<void>((r) => (wake = r)));
+
+    const swap = async (change: () => void) => {
+      fig.toggleAttribute('data-out', true);
+      await wait(300);
+      change();
+      fig.removeAttribute('data-out');
+    };
+
+    const play = async (ex: Example) => {
+      // Type the tired sentence.
+      const full = ex.before.map(([t]) => t).join('');
+      const typed = document.createElement('span');
+      const caret = document.createElement('i');
+      await swap(() => {
+        note.textContent = '';
+        line.removeAttribute('data-struck');
+        line.replaceChildren(typed, caret);
+      });
+      for (let i = 1; i <= full.length; i++) {
+        typed.textContent = full.slice(0, i);
+        await wait(32);
+      }
+      await wait(500);
+
+      // Strike the filler.
+      line.replaceChildren(...build(ex.before, 's'));
+      await wait(60);
+      line.toggleAttribute('data-struck', true);
+      await wait(1300);
+
+      // Leave the better line, with the note beside it.
+      await swap(() => {
+        line.removeAttribute('data-struck');
+        line.replaceChildren(...build(ex.after, 'em'));
+        note.textContent = ex.note;
+      });
+      await wait(3000);
+    };
+
+    (async () => {
+      for (let i = 0; ; i = (i + 1) % examples.length) {
+        await onScreen();
+        await play(examples[i]);
+      }
+    })();
+  }
+</script>
+
+<style>
+  .fix {
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The brand's margin: our note in a narrow column, the words beside it */
+  .page {
+    display: grid;
+    gap: 12px;
+    transition: opacity 0.3s;
+  }
+
+  .fix[data-out] .page {
+    opacity: 0;
+  }
+
+  .note {
+    min-height: 1.4em;
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--rust);
+  }
+
+  .line {
+    min-height: 3.75em; /* room for the longest sentence, so nothing below moves */
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 1.05rem + 2vw, 2.5rem);
+    font-weight: 300;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  /* Struck words: the line is drawn through them from left to right */
+  .line :global(s) {
+    text-decoration: none;
+    color: var(--mute);
+    background: linear-gradient(var(--orange), var(--orange)) no-repeat 0 58% / 100% 1.5px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .line :global(em) {
+    color: var(--orange);
+  }
+
+  .line :global(i) {
+    display: inline-block;
+    width: 1.5px;
+    height: 0.9em;
+    margin-left: 2px;
+    vertical-align: -0.08em;
+    background: var(--orange);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .line:not([data-struck]) :global(s) {
+      background-size: 0% 1.5px;
+      color: inherit;
+    }
+
+    :global(.js) .line :global(s) {
+      transition:
+        background-size 0.4s ease-out,
+        color 0.4s;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .page {
+      grid-template-columns: 11rem 1fr;
+      gap: 0;
+    }
+
+    .note {
+      padding: 0.5em 24px 0 0;
+      text-align: right;
+    }
+
+    .line {
+      min-height: 2.5em;
+      padding-left: 28px;
+      border-left: 1px solid var(--line);
+    }
+  }
+</style>

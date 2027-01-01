@@ -1,0 +1,111 @@
+---
+import { faqs } from '../data/site';
+---
+
+<section class="wrap section split" id="faq">
+  <h2 class="lead">Frequently asked questions.</h2>
+  <div class="faq" data-faq>
+    {
+      faqs.map((f, i) => (
+        <details data-extra={i >= 4 ? '' : undefined}>
+          <summary>
+            <div>
+              <h3>{f.q}</h3>
+              <span class="mono" aria-hidden="true" />
+            </div>
+          </summary>
+          <p class="mute">{f.a}</p>
+        </details>
+      ))
+    }
+    <button type="button" class="more">More questions</button>
+  </div>
+</section>
+
+<script>
+  // FAQ: the later questions stay folded away until asked for.
+  for (const faq of document.querySelectorAll<HTMLElement>('[data-faq]')) {
+    faq.querySelector('.more')!.addEventListener('click', () => {
+      faq.toggleAttribute('data-all', true);
+      faq.querySelector<HTMLElement>('[data-extra] summary')?.focus();
+    });
+  }
+</script>
+
+<style>
+  /* FAQ */
+
+  .faq details {
+    border-top: 1px solid var(--line);
+  }
+
+  .faq details:first-child {
+    border-top-color: var(--ink);
+  }
+
+  .faq details:last-of-type {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .more {
+    display: none;
+    margin-top: 24px;
+    padding: 0 0 3px;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  :global(.js) .faq:not([data-all]) [data-extra] {
+    display: none;
+  }
+
+  :global(.js) .faq:not([data-all]) details:nth-of-type(4) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  :global(.js) .faq:not([data-all]) .more {
+    display: inline-block;
+  }
+
+  summary {
+    display: block;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  /* The row sits in an inner div: Safari does not lay out a flex summary reliably */
+  summary > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 17px;
+  }
+
+  summary h3 {
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary span::before {
+    content: '+';
+  }
+
+  details[open] summary span::before {
+    content: '−';
+  }
+
+  details p {
+    padding-bottom: 20px;
+    max-width: 60ch;
+  }
+</style>

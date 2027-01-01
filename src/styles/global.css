@@ -1,5 +1,4 @@
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/hanken-grotesk';
 @import '@fontsource-variable/newsreader/opsz.css';
 
 :root {
@@ -12,14 +11,12 @@
   --orange: #ff4a1c;
   --rust: #c43409;
   --marker: #ffd2c3; /* the orange, as a highlighter */
+  --wash: linear-gradient(#ffffff, #ffeee8 38%, var(--marker));
   --tint: #f4f4f2; /* smoke, the quiet background for panels */
-  --panel: #f4f4f2;
   --panel-ink: #3d3d3a;
   --faint: #6f6f6f;
-  --paper: #f4f4f2;
-  --sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
-  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --pad: clamp(20px, 4vw, 48px);
   --gap: clamp(48px, 6vw, 84px);
 }
@@ -95,7 +92,7 @@ h1,
 h2 {
   font-family: var(--serif);
   font-optical-sizing: auto;
-  font-weight: 400;
+  font-weight: 300; /* large type stays light; it gets stronger by getting bigger */
   text-wrap: balance;
 }
 
@@ -118,9 +115,17 @@ h3 {
   letter-spacing: -0.02em;
 }
 
+/* Small numerals that need to line up in columns */
 .mono {
-  font-family: var(--mono);
-  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Large figures: the headline serif, light, with lining numerals */
+.fig {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
 }
 
 .mute {
@@ -192,7 +197,7 @@ h3 {
   font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  border-radius: 999px;
+  border-radius: 0;
   transition:
     background-color 0.15s,
     color 0.15s;
@@ -220,28 +225,40 @@ h3 {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(#ffffff, #ffeee8 38%, #ffd2c3);
+  background: var(--wash);
 }
 
-/* Graph paper */
+/* Section heads: heading left, supporting line right */
 
-.paper {
-  padding-block: var(--gap);
-  background-color: var(--paper);
-  background-image:
-    linear-gradient(rgb(17 17 17 / 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(17 17 17 / 0.06) 1px, transparent 1px);
-  background-size: 60px 60px;
-  background-position: center top;
-  border-block: 1px solid rgb(17 17 17 / 0.08);
+.head {
+  display: grid;
+  gap: 20px 48px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
+.head h2 {
+  max-width: 20ch;
+}
+
+.head p {
+  max-width: 40ch;
+}
+
+@media (min-width: 900px) {
+  .head {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+  }
+
+  .head p {
+    justify-self: end;
+  }
 }
 
 /* Quiet panel for use on white */
 
 .panel {
-  border-radius: 20px;
-  background: var(--panel); /* for browsers without color-mix */
-  background: color-mix(in srgb, var(--tint) 42%, var(--bg));
+  background: var(--tint);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trcp-azure.vercel.app/sitemap-index.xml

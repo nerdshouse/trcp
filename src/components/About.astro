@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import tanisha from '../assets/tanisha-venkani.jpg';
+---
+
+<section class="wrap section about" id="about">
+  <div class="portrait">
+    <h2>Meet the person behind your words.</h2>
+    <figure>
+      <Image
+        src={tanisha}
+        alt="Tanisha Venkani"
+        widths={[380, 760]}
+        sizes="(min-width: 420px) 380px, 90vw"
+        quality={82}
+      />
+      <figcaption>
+        <strong>Tanisha Venkani</strong>
+        <span class="mute">Co-founder & CEO</span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="letter">
+    <h3>Hi, I'm Tanisha, Co-founder & CEO.</h3>
+    <p class="belief">
+      I believe people who have spent years building businesses should have{' '}
+      <mark>a bigger voice in their industries.</mark>
+    </p>
+    <p>
+      I've spent most of the last decade working in communications, including leading{' '}
+      a World Bank project with a state government in India.
+    </p>
+    <p>
+      For the past 4 years, I've worked exclusively with marketing teams and senior executives to
+      build their thought leadership on LinkedIn and X.
+    </p>
+    <p>
+      Together, we've worked with 40+ clients, written 6,000 LinkedIn and X posts,
+      hundreds of articles and newsletters, and contributed to 4 books with authors in
+      India and the US.
+    </p>
+    <p><strong>We've deliberately kept our team boutique.</strong></p>
+    <p>
+      Good writing starts with asking the right questions, thinking for ourselves and understanding
+      the person we're writing for.
+    </p>
+    <p>
+      When you work with us, you work directly with the same dedicated team. Every conversation,
+      every piece of feedback and every week of research helps us understand your business better.
+    </p>
+    <p>
+      Over time, we want to become the people you turn to when you want to explore an idea, share an
+      opinion or communicate an important decision.
+    </p>
+    <p>
+      <strong
+        >You've spent years earning your point of view. We'd love to help you{' '}
+        <mark>become known for it.</mark></strong
+      >
+    </p>
+  </div>
+</section>
+
+<script>
+  // The highlighted phrases in the letter are marked as each one comes into view.
+  const marks = document.querySelectorAll<HTMLElement>('.letter mark');
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.toggleAttribute('data-on', true);
+        seen.unobserve(e.target);
+      }
+    },
+    { threshold: 1, rootMargin: '0px 0px -18% 0px' },
+  );
+  marks.forEach((m) => seen.observe(m));
+</script>
+
+<style>
+  /* About */
+
+  .about {
+    display: grid;
+    gap: 40px 64px;
+  }
+
+  .portrait h2 {
+    max-width: 12ch;
+  }
+
+  figure {
+    margin-top: clamp(24px, 3vw, 40px);
+    max-width: 380px;
+  }
+
+  figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-top: 14px;
+    font-size: 0.875rem;
+  }
+
+  .letter {
+    display: grid;
+    gap: 1.1em;
+    max-width: 58ch;
+    align-content: start;
+  }
+
+  .letter h3 {
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--mute);
+  }
+
+  .belief {
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+    margin-bottom: 0.4em;
+    text-wrap: balance;
+  }
+
+  .letter strong {
+    font-weight: 600;
+  }
+
+  /* A few phrases get a stroke of highlighter, drawn once as they scroll into view */
+  .letter mark {
+    padding: 0.04em 0.06em;
+    color: inherit;
+    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 100% / 100% 88%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .letter mark {
+      background-size: 0% 88%;
+      transition: background-size 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    :global(.js) .letter mark[data-on] {
+      background-size: 100% 88%;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .about {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>

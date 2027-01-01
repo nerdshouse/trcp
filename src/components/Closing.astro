@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import logo from '../../public/writual-logo.svg?raw';
 ---
 
 <div class="wash end">
@@ -11,7 +12,6 @@ import { site } from '../data/site';
           Let's talk about your business, what you want to be known for, and how we can help you get
           there.
         </p>
-        <p class="small mute">{site.availability}</p>
       </div>
 
       <div class="steps" data-enquiry>
@@ -65,26 +65,43 @@ import { site } from '../data/site';
     </div>
   </section>
 
-  <footer class="wrap footer">
-    <p class="brand">
-      <a href="/">{site.name}</a><span class="mute"> by {site.company}</span>
-    </p>
+  <footer class="wrap footer" data-play>
+    <div class="sign">
+      <div class="name" role="img" aria-label={site.name} set:html={logo} />
+      <p class="silent">The <i>w</i> is silent, and so is your ghostwriter.</p>
+    </div>
+    <div class="contact">
+      <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="mail" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <div class="links">
     <nav aria-label="Footer">
       <a href="/#services">Services</a>
       <a href="/work">Work</a>
       <a href="/#about">About</a>
       <a href="/#faq">FAQ</a>
     </nav>
-    <div class="contact">
-      <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
-      <a class="mail" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-      <p class="small mute">© {new Date().getFullYear()}</p>
+    <p class="brand small">
+      <a href="/">{site.name}</a><span class="mute"> by {site.company} · © {new Date().getFullYear()}</span>
+    </p>
     </div>
   </footer>
-  <p class="wordmark" aria-hidden="true">{site.name}</p>
 </div>
 
 <script>
+  // The footer name plays once, when scrolled into view.
+  const play = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.toggleAttribute('data-on', true);
+        play.unobserve(e.target);
+      }
+    },
+    { threshold: 0.35 },
+  );
+  document.querySelectorAll('[data-play]').forEach((el) => play.observe(el));
+
   for (const root of document.querySelectorAll<HTMLElement>('[data-enquiry]')) {
     const form = root.querySelector('form')!;
     const done = root.querySelector<HTMLElement>('.done')!;
@@ -152,12 +169,12 @@ import { site } from '../data/site';
 
 <style>
   .end {
-    padding-top: var(--gap);
+    padding-top: clamp(40px, 5vw, 72px);
   }
 
   .closing {
     border: 1px solid rgb(255 255 255 / 0.9);
-    border-radius: 20px;
+    border-radius: 0;
     background: rgb(255 255 255 / 0.66);
     display: grid;
     gap: 40px 72px;
@@ -324,46 +341,112 @@ import { site } from '../data/site';
 
   /* Footer */
 
+  /* Contact on the left, the name in the middle, page links on the right */
   .footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 32px;
-    padding-block: 32px;
-    margin-top: clamp(40px, 5vw, 72px);
+    display: grid;
+    justify-items: center;
+    gap: 28px 32px;
+    padding-block: clamp(32px, 4vw, 56px) clamp(28px, 3vw, 40px);
+    text-align: center;
   }
 
-  .brand {
-    font-size: 0.9375rem;
+  .sign {
+    display: grid;
+    justify-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .footer {
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+
+    .contact {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+    }
+
+    .sign {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .links {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+      text-align: right;
+    }
   }
 
   .brand a {
     font-weight: 600;
   }
 
-  /* The name across the full width, fading out and cut off by the bottom edge */
-  .wordmark {
-    height: 0.72em;
-    overflow: hidden;
-    margin-top: clamp(8px, 2vw, 32px);
-    font-family: var(--serif);
-    font-size: 14vw;
-    font-weight: 300;
-    line-height: 0.92;
-    letter-spacing: -0.04em;
-    text-align: center;
-    white-space: nowrap;
-    color: rgb(196 52 9 / 0.12);
-    user-select: none;
+  /* Footer: the name, which starts as "ritual" until the w arrives */
+  .name {
+    width: min(100%, 280px);
   }
 
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .wordmark {
-      color: transparent;
-      background: linear-gradient(rgb(196 52 9 / 0.26), rgb(196 52 9 / 0.02) 72%);
-      -webkit-background-clip: text;
-      background-clip: text;
+  .links {
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .links {
+      justify-items: end;
+    }
+  }
+
+  .name :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .silent {
+    margin-top: 12px;
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    font-weight: 300;
+    letter-spacing: -0.015em;
+  }
+
+  .silent i {
+    color: var(--rust);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* "ritual" sits where the whole word will start, then moves over for the w */
+    :global(.js) .name :global(path:last-child) {
+      transform: translateX(-22%);
+      transition: transform 0.7s cubic-bezier(0.3, 0, 0.2, 1) 0.5s;
+    }
+
+    :global(.js) .name :global(path:first-child) {
+      opacity: 0;
+      transform: translateX(-4%);
+      transition:
+        opacity 0.5s ease-out 0.9s,
+        transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s;
+    }
+
+    :global(.js) [data-on] .name :global(path) {
+      opacity: 1;
+      transform: none;
+    }
+
+    :global(.js) .silent {
+      opacity: 0;
+      transition: opacity 0.6s ease-out 1.7s;
+    }
+
+    :global(.js) [data-on] .silent {
+      opacity: 1;
     }
   }
 

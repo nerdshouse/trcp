@@ -32,6 +32,27 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   </div>
 </header>
 
+<script>
+  // Past the top of the page the logo steps aside; the menu stays.
+  const header = document.querySelector<HTMLElement>('.header');
+  let queued = false;
+  const update = () => {
+    queued = false;
+    header?.toggleAttribute('data-away', window.scrollY > 200);
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  update();
+</script>
+
 <style>
   /* A floating glass bar: it sits a little below the top edge and stays there */
   .header {
@@ -57,7 +78,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     view-transition-name: header-menu;
     height: 58px;
     border: 1px solid rgb(0 0 0 / 0.08);
-    border-radius: 999px;
+    border-radius: 0;
     background: rgb(255 255 255 / 0.82);
     pointer-events: auto;
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
@@ -71,6 +92,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     }
   }
 
+  /* The logo sits on plain white, with no outline round it, and steps aside
+     once the page scrolls so it never covers a heading */
   .brand {
     view-transition-name: header-logo;
     grid-column: 1;
@@ -79,6 +102,18 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     display: flex;
     align-items: center;
     padding-inline: 18px 20px;
+    border-color: transparent;
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition:
+      opacity 0.25s,
+      visibility 0.25s;
+  }
+
+  .header[data-away] .brand {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .brand img {

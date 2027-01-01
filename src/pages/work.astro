@@ -3,7 +3,11 @@ import Layout from '../layouts/Layout.astro';
 import Growth from '../components/Growth.astro';
 import { work } from '../data/site';
 
-const num = (i: number) => String(i + 1).padStart(2, '0');
+// One case opens the page at full width, the other two with a follower chart
+// sit side by side, and the rest follow as short rows.
+const lead = work.find((c) => c.featured)!;
+const pair = work.filter((c) => c.growth && !c.featured);
+const rest = work.filter((c) => !c.growth);
 ---
 
 <Layout
@@ -11,184 +15,151 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   description="What we've done for our clients: executive thought leadership, media articles and books."
 >
   <section class="top">
-    <div class="wrap head">
+    <div class="wrap">
       <h1>What we've done for our clients.</h1>
-      <ol class="index">
-        {
-          work.map((c, i) => (
-            <li>
-              <a href={`#case-${i + 1}`}>
-                <span class="mono">{num(i)}</span>
-                {c.title}
-              </a>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
 
   <div class="wrap list">
-    {
-      work.map((c, i) => (
-        <article class:list={['case', { plain: !(c.growth || c.figures) }]} id={`case-${i + 1}`}>
-          <div class="about">
-            <p class="small who">
-              <span class="mono">{num(i)}</span>
-              <span class="mute">{c.who}</span>
-            </p>
+    <article class="panel feature">
+      <div class="about">
+        <p class="small mute">{lead.who}</p>
+        <h2>{lead.title}</h2>
+        <p class="mute">{lead.text}</p>
+      </div>
+      <div class="proof">
+        <Growth from={lead.growth!.from} to={lead.growth!.to} />
+        <dl class="figures">
+          {
+            lead.figures!.map((f) => (
+              <div>
+                <dt class="small mute">{f.label}</dt>
+                <dd class="fig">{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </article>
+
+    <div class="pair">
+      {
+        pair.map((c) => (
+          <article class="panel card">
+            <p class="small mute">{c.who}</p>
             <h2>{c.title}</h2>
             <p class="mute">{c.text}</p>
-          </div>
+            <Growth from={c.growth!.from} to={c.growth!.to} />
+            <dl class="figures">
+              {c.figures!.map((f) => (
+                <div>
+                  <dt class="small mute">{f.label}</dt>
+                  <dd class="fig">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))
+      }
+    </div>
 
-          {(c.growth || c.figures) && (
-            <div class="panel proof">
-              {c.growth && <Growth from={c.growth.from} to={c.growth.to} />}
-              {c.figures && (
-                <dl class:list={['figures', { solo: c.figures.length === 1 }]}>
-                  {c.figures.map((f) => (
-                    <div>
-                      <dt class="small">{f.label}</dt>
-                      <dd class="mono">{f.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+    <div class="rows">
+      {
+        rest.map((c) => (
+          <article class="row">
+            <div>
+              <p class="small mute">{c.who}</p>
+              <h2>{c.title}</h2>
             </div>
-          )}
-        </article>
-      ))
-    }
+            <p class="mute">{c.text}</p>
+            {c.figures && (
+              <dl class="panel stamp">
+                <dt class="small mute">{c.figures[0].label}</dt>
+                <dd class="fig">{c.figures[0].value}</dd>
+              </dl>
+            )}
+          </article>
+        ))
+      }
+    </div>
   </div>
 </Layout>
 
 <style>
   .top {
     padding-top: clamp(56px, 7vw, 104px);
-    padding-bottom: clamp(48px, 6vw, 88px);
+    padding-bottom: clamp(40px, 5vw, 64px);
   }
 
   .top h1 {
     max-width: 12ch;
   }
 
-  .head {
-    display: grid;
-    gap: 40px 48px;
-  }
-
-  /* The six cases, as a contents list beside the title */
-  .index {
-    display: grid;
-    align-content: end;
-  }
-
-  .index a {
-    display: grid;
-    grid-template-columns: 3ch 1fr;
-    gap: 16px;
-    align-items: baseline;
-    padding-block: 11px;
-    border-top: 1px solid var(--line);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    transition: color 0.2s;
-  }
-
-  .index li:last-child a {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .index a:hover {
-    color: var(--rust);
-  }
-
-  .index span,
-  .who .mono {
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: var(--rust);
-  }
-
   .list {
-    padding-bottom: clamp(16px, 2vw, 32px);
-  }
-
-  .case {
     display: grid;
-    gap: 32px 48px;
-    padding-block: clamp(36px, 4.6vw, 64px);
-    border-top: 1px solid var(--line);
-  }
-
-  .case:first-child {
-    border-top: 0;
-  }
-
-  .who {
-    display: flex;
     gap: 16px;
-    align-items: baseline;
+    padding-bottom: var(--gap);
   }
 
-  .about {
+  h2 {
+    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
+    max-width: 18ch;
+  }
+
+  .panel :global(.mute) {
+    color: var(--panel-ink);
+  }
+
+  /* The lead case: the whole width, words left and proof right */
+  .feature {
+    display: grid;
+    gap: 32px 64px;
+    padding: clamp(24px, 3.6vw, 52px);
+  }
+
+  .feature .about {
     display: grid;
     gap: 18px;
     align-content: start;
   }
 
-  .about h2 {
-    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
-    max-width: 17ch;
+  .feature h2 {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    max-width: 14ch;
   }
 
-  .about p:last-child {
-    max-width: 42ch;
+  .feature .about p:last-child {
+    max-width: 40ch;
   }
 
   .proof {
     display: grid;
     gap: 28px;
     align-content: center;
+  }
+
+  /* Two more, side by side */
+  .pair {
+    display: grid;
+    gap: 16px;
+  }
+
+  .card {
+    display: grid;
+    gap: 18px;
+    align-content: start;
     padding: clamp(20px, 2.6vw, 36px);
   }
 
-  .proof :global(.mute),
-  .proof dt {
-    color: var(--panel-ink);
+  .card h2 {
+    min-height: 2.2em;
   }
 
-  @media (min-width: 900px) {
-    .head {
-      grid-template-columns: 1fr 1fr;
-      align-items: end;
-    }
-
-    .case {
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-    }
-
-    /* With no figures to show, the description takes the right-hand column */
-    .plain .about {
-      grid-column: 1 / -1;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px 48px;
-    }
-
-    .plain .about > :not(:last-child) {
-      grid-column: 1;
-    }
-
-    .plain .about > :last-child {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      align-self: center;
-      font-size: 1.0625em;
-    }
+  .card :global(.growth) {
+    margin-top: 10px;
   }
 
+  /* Figures: one size throughout, each under a thin orange rule */
   .figures {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -203,27 +174,60 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     border-top: 1px solid var(--orange);
   }
 
-  .figures dd {
+  .figures dd,
+  .stamp dd {
     order: -1;
-    font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.5rem);
-    font-weight: 400;
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
     line-height: 1;
-    letter-spacing: -0.06em;
     white-space: nowrap;
   }
 
-  .figures.solo {
-    grid-template-columns: 1fr;
+  /* The rest, as short rows */
+  .rows {
+    margin-top: clamp(16px, 2vw, 32px);
   }
 
-  .figures.solo div {
-    padding-top: 0;
-    border-top: 0;
+  .row {
+    display: grid;
+    gap: 16px 48px;
+    padding-block: clamp(24px, 3vw, 40px);
+    border-top: 1px solid var(--line);
+  }
+
+  .row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row > div {
+    display: grid;
     gap: 14px;
   }
 
-  .figures.solo dd {
-    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.25rem);
-    letter-spacing: -0.07em;
+  .stamp {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px;
+    justify-self: start;
+  }
+
+  @media (min-width: 900px) {
+    .feature {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+
+    .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .row {
+      grid-template-columns: 5fr 4fr 3fr;
+      align-items: center;
+    }
+
+    .stamp {
+      justify-self: end;
+    }
   }
 </style>
