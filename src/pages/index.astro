@@ -11,6 +11,7 @@ import Margin from '../components/Margin.astro';
 import { site, stats, steps, work } from '../data/site';
 
 const results = work.filter((c) => c.growth);
+const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
 ---
 
 <Layout>
@@ -40,7 +41,7 @@ const results = work.filter((c) => c.growth);
 
   <SeenIn />
 
-  <section class="wrap section tone smoke">
+  <section class="wrap section tone smoke pair">
     <h2 class="wide">
       The people who know your business best have the least time to write about it.
     </h2>
@@ -71,6 +72,9 @@ const results = work.filter((c) => c.growth);
           The longer we work together, the better we understand your business. You no longer have to
           supply every idea, every opinion or every brief.
         </p>
+      </div>
+      <div class="ticks" aria-hidden="true">
+        {ticks.map((on) => <i class:list={{ on }} />)}
       </div>
     </div>
   </section>
@@ -121,7 +125,7 @@ const results = work.filter((c) => c.growth);
     overflow: hidden;
     margin-top: -70px;
     padding-top: calc(70px + clamp(32px, 4vw, 54px));
-    padding-bottom: clamp(32px, 4vw, 52px);
+    padding-bottom: var(--gap);
     border-bottom: 1px solid var(--line);
   }
 
@@ -212,6 +216,27 @@ const results = work.filter((c) => c.growth);
     }
   }
 
+  /* The statement on the left, the correction beside it */
+  .pair {
+    display: grid;
+    gap: var(--head) clamp(48px, 5vw, 80px);
+  }
+
+  .pair :global(.fix) {
+    margin-top: 0;
+  }
+
+  .pair .wide {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 900px) {
+    .pair {
+      grid-template-columns: 5fr 7fr;
+      align-items: center;
+    }
+  }
+
   /* Wide headings and column rows */
 
   .wide {
@@ -221,7 +246,7 @@ const results = work.filter((c) => c.growth);
   .cols {
     display: grid;
     gap: 32px 40px;
-    margin-top: clamp(32px, 4vw, 56px);
+    margin-top: var(--head);
   }
 
   .cols li {
@@ -261,9 +286,9 @@ const results = work.filter((c) => c.growth);
   .retention {
     display: grid;
     gap: 32px 48px;
-    margin-top: var(--gap);
+    margin-top: var(--head);
     padding: clamp(24px, 3.6vw, 52px);
-    align-items: end;
+    align-items: center;
   }
 
   .big {
@@ -285,9 +310,31 @@ const results = work.filter((c) => c.growth);
     color: var(--panel-ink);
   }
 
+  /* The same figure drawn out: 50 marks, 47 of them filled */
+  .ticks {
+    display: grid;
+    grid-template-columns: repeat(25, 1fr);
+    gap: 6px;
+  }
+
+  .ticks i {
+    aspect-ratio: 1;
+    background: rgb(17 17 17 / 0.12);
+  }
+
+  .ticks .on {
+    background: var(--orange);
+  }
+
   @media (min-width: 900px) {
     .retention {
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .ticks {
+      grid-template-columns: repeat(10, 16px);
+      gap: 10px;
+      align-self: center;
     }
   }
 
