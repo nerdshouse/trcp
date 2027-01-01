@@ -2,6 +2,8 @@
 // The correction: a tired sentence is typed out, its filler is struck through,
 // and the better line is left. The sentences and the margin note are the
 // examples given in the brand book.
+import Pencil from './Pencil.astro';
+
 type Part = [text: string, marked?: boolean];
 
 const examples: { before: Part[]; after: Part[]; note: string }[] = [
@@ -25,6 +27,7 @@ const text = (parts: Part[]) => parts.map(([t]) => t).join('');
     {examples.map((e) => `"${text(e.before)}" becomes "${text(e.after)}"`).join('. ')}.
   </figcaption>
   <div class="page" aria-hidden="true">
+    <Pencil />
     <p class="note" data-note></p>
     <p class="line" data-line data-struck>
       {examples[0].before.map(([t, cut]) => (cut ? <s>{t}</s> : <span>{t}</span>))}
@@ -51,6 +54,41 @@ const text = (parts: Part[]) => parts.map(([t]) => t).join('');
     const examples: Example[] = JSON.parse(fig.dataset.examples!);
     const line = fig.querySelector<HTMLElement>('[data-line]')!;
     const note = fig.querySelector<HTMLElement>('[data-note]')!;
+    const page = fig.querySelector<HTMLElement>('.page')!;
+    const pencil = fig.querySelector<SVGElement>('[data-pencil]')!;
+
+    // The pencil runs along each struck phrase, line by line, and the stroke
+    // follows its tip.
+    const strike = async (el: HTMLElement) => {
+      const origin = page.getBoundingClientRect();
+      for (const rect of el.getClientRects()) {
+        const x = rect.left - origin.left;
+        const y = rect.top - origin.top + rect.height * 0.58;
+        const time = Math.max(260, rect.width * 1.5);
+        const stroke = document.createElement('i');
+        stroke.className = 'stroke';
+        stroke.style.cssText = `left:${x}px;top:${y}px;width:${rect.width}px`;
+        page.append(stroke);
+        pencil.style.transform = `translate(${x}px, ${y}px)`;
+        pencil.style.opacity = '1';
+        const options = { duration: time, easing: 'ease-in-out', fill: 'forwards' as const };
+        stroke.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], options);
+        await pencil.animate(
+          [
+            { transform: `translate(${x}px, ${y}px)` },
+            { transform: `translate(${x + rect.width}px, ${y}px)` },
+          ],
+          options,
+        ).finished;
+        pencil.style.transform = `translate(${x + rect.width}px, ${y}px)`;
+      }
+      el.toggleAttribute('data-cut', true);
+    };
+    const lift = () => {
+      pencil.getAnimations().forEach((a) => a.cancel());
+      pencil.style.opacity = '0';
+    };
+    const clear = () => page.querySelectorAll('.stroke').forEach((el) => el.remove());
 
     // Only runs while it is on screen.
     let visible = false;
@@ -77,6 +115,7 @@ const text = (parts: Part[]) => parts.map(([t]) => t).join('');
       const typed = document.createElement('span');
       const caret = document.createElement('i');
       await swap(() => {
+        clear();
         note.textContent = '';
         line.removeAttribute('data-struck');
         line.replaceChildren(typed, caret);
@@ -87,14 +126,16 @@ const text = (parts: Part[]) => parts.map(([t]) => t).join('');
       }
       await wait(500);
 
-      // Strike the filler.
+      // Strike the filler, one phrase after another.
       line.replaceChildren(...build(ex.before, 's'));
-      await wait(60);
-      line.toggleAttribute('data-struck', true);
-      await wait(1300);
+      await wait(200);
+      for (const el of line.querySelectorAll<HTMLElement>('s')) await strike(el);
+      lift();
+      await wait(900);
 
       // Leave the better line, with the note beside it.
       await swap(() => {
+        clear();
         line.removeAttribute('data-struck');
         line.replaceChildren(...build(ex.after, 'em'));
         note.textContent = ex.note;
@@ -127,6 +168,7 @@ const text = (parts: Part[]) => parts.map(([t]) => t).join('');
 
   /* The brand's margin: our note in a narrow column, the words beside it */
   .page {
+    position: relative;
     display: grid;
     gap: 12px;
     transition: opacity 0.3s;
@@ -174,16 +216,24 @@ const text = (parts: Part[]) => parts.map(([t]) => t).join('');
     background: var(--orange);
   }
 
+  /* When it is animated, the line through the words is drawn by the pencil */
+  .page :global(.stroke) {
+    position: absolute;
+    height: 1.5px;
+    background: var(--orange);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .line:not([data-struck]) :global(s) {
       background-size: 0% 1.5px;
       color: inherit;
+      transition: color 0.3s;
     }
 
-    :global(.js) .line :global(s) {
-      transition:
-        background-size 0.4s ease-out,
-        color 0.4s;
+    :global(.js) .line:not([data-struck]) :global(s[data-cut]) {
+      color: var(--mute);
     }
   }
 
