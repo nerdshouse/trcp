@@ -90,8 +90,8 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     </div>
     <ul class="results">
       {
-        results.map((c) => (
-          <li>
+        results.map((c, i) => (
+          <li style={`--i:${i}`}>
             <a href="/work">
               <p class="small mute">{c.who}</p>
               <h3>{c.title}</h3>
@@ -352,7 +352,7 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     align-content: start;
     padding: clamp(20px, 2vw, 28px);
     border: 1px solid var(--line);
-    border-radius: 0;
+    background: var(--bg);
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -411,6 +411,15 @@ const ticks = Array.from({ length: 50 }, (_, i) => i < 47); // 47 of 50 = 94%
     order: -1;
     font-size: 1.75rem;
     line-height: 1;
+  }
+
+  /* Phones: the cards gather into a stack as on the Work page. Each stops a
+     little lower than the last, so the edge of the one before stays in view. */
+  @media (max-width: 899px) {
+    .results li {
+      position: sticky;
+      top: calc(84px + var(--i) * 12px);
+    }
   }
 
   @media (min-width: 900px) {
