@@ -1,80 +1,89 @@
 ---
 import { Image } from 'astro:assets';
 import tanisha from '../assets/tanisha-venkani.jpg';
+import Pencil from './Pencil.astro';
 import { site } from '../data/site';
+
+const boutique = [
+  ['Founder-led relationships.', 'You work directly with the people who run Writual.'],
+  ['Everything in-house.', 'From interviews and research to writing.'],
+  ['A consistent team.', 'The same people understand your business and your voice.'],
+  ['Independent thinking.', 'We challenge ideas, ask questions and bring our own perspective.'],
+];
 ---
 
 <section class="wrap section about tone smoke" id="about">
-  <div class="portrait">
-    <h2>Meet the person behind your words.</h2>
+  <h2>Meet the founder.</h2>
+
+  <div class="founder">
     <figure>
-      <Image
-        src={tanisha}
-        alt="Tanisha Venkani"
-        widths={[380, 760]}
-        sizes="(min-width: 420px) 380px, 90vw"
-        quality={82}
-      />
+      <div class="shot">
+        <Image
+          src={tanisha}
+          alt="Tanisha Venkani"
+          widths={[380, 760]}
+          sizes="(min-width: 900px) 380px, 90vw"
+          quality={82}
+        />
+      </div>
       <figcaption>
         <strong>Tanisha Venkani</strong>
-        <span class="mute">Co-founder & CEO</span>
-        <a class="in" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <span class="mute">
+          Co-founder & CEO ·{' '}
+          <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        </span>
       </figcaption>
     </figure>
-  </div>
-  <div class="letter">
-    <h3>Hi, I'm Tanisha, Co-founder & CEO.</h3>
-    <p class="belief">
-      I believe people who have spent years building businesses should have{' '}
-      <mark>a bigger voice in their industries.</mark>
-    </p>
-    <div class="cols">
-      <div>
-    <p>
-      I've spent most of the last decade working in communications, including{' '}
-      <mark>leading a World Bank project with a state government in India</mark>.
-    </p>
-    <p>
-      For the past 4 years, I've worked exclusively with <mark>marketing teams</mark> and{' '}
-      <mark>senior executives</mark> to build their thought leadership on LinkedIn and X.
-    </p>
-    <p>
-      Together, we've worked with <mark>40+ clients</mark>, written{' '}
-      <mark>6,000 LinkedIn and X posts</mark>,{' '}
-      <mark>hundreds of articles and newsletters</mark>, and contributed to <mark>4 books</mark>{' '}
-      with authors in India and the US.
-    </p>
-      </div>
-      <div>
-    <p><strong>We've deliberately kept our team boutique.</strong></p>
-    <p>
-      <mark
-        >Good writing starts with asking the right questions, thinking for ourselves and
-        understanding the person we're writing for.</mark
-      >
-    </p>
-    <p>
-      When you work with us, you work directly with the same dedicated team. Every conversation,
-      every piece of feedback and every week of research helps us understand your business better.
-    </p>
-    <p>
-      Over time, we want to become the people you turn to when you want to explore an idea, share an
-      opinion or communicate an important decision.
-    </p>
-      </div>
+
+    <div class="side">
+    <div class="words">
+      <p class="belief">
+        I believe people who spend years building businesses deserve{' '}
+        <span class="under" data-under>a bigger voice in their industries.</span>
+        <Pencil />
+      </p>
+      <p>
+        I've spent nearly a decade working in communications, including leading a World Bank
+        project in India.
+      </p>
+      <p>
+        For the past 4 years, I've worked with founders, senior executives and marketing teams to
+        build their thought leadership.
+      </p>
+      <p>
+        Together, we've worked with <mark>40+ clients</mark>, written <mark>6,000 posts</mark> and
+        contributed to <mark>4 books</mark>.
+      </p>
     </div>
-    <p>
-      <strong
-        >You've spent years earning your point of view. We'd love to help you{' '}
-        <mark>become known for it.</mark></strong
-      >
-    </p>
+
+  <div class="boutique">
+    <h3>Why we chose to stay boutique.</h3>
+    <div class="points" data-points>
+      <dl>
+        {
+          boutique.map(([title, text]) => (
+            <div>
+              <svg class="tick" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M3 13c2 1.5 3.6 3.4 5 6C10.5 12 14.5 7 21 3.5" pathLength="1" />
+              </svg>
+              <dt>{title}</dt>
+              <dd class="mute">{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <Pencil />
+    </div>
+  </div>
+    </div>
   </div>
 </section>
 
 <script>
-  // The highlighted phrases in the letter are marked as each one comes into view.
-  const marks = document.querySelectorAll<HTMLElement>('.letter mark');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The highlighted figures are marked as each one comes into view.
+  const marks = document.querySelectorAll<HTMLElement>('.about mark');
   const seen = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -86,87 +95,229 @@ import { site } from '../data/site';
     { threshold: 1, rootMargin: '0px 0px -18% 0px' },
   );
   marks.forEach((m) => seen.observe(m));
+
+  // The pencil ticks the four points, one after another.
+  const points = document.querySelector<HTMLElement>('[data-points]');
+  if (points && !reduce) {
+    const ticks = [...points.querySelectorAll<SVGPathElement>('.tick path')];
+    const tip = points.querySelector<SVGElement>('[data-pencil]')!;
+
+    const tickAll = async () => {
+      const origin = points.getBoundingClientRect();
+      tip.style.opacity = '1';
+
+      for (const path of ticks) {
+        const box = path.ownerSVGElement!.getBoundingClientRect();
+        const scale = box.width / 24;
+        const length = path.getTotalLength();
+        await new Promise<void>((done) => {
+          const started = performance.now();
+          const step = (now: number) => {
+            const t = Math.min(1, (now - started) / 340);
+            const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+            const point = path.getPointAtLength(eased * length);
+            path.style.strokeDashoffset = String(1 - eased);
+            tip.style.transform = `translate(${box.left - origin.left + point.x * scale}px, ${
+              box.top - origin.top + point.y * scale
+            }px)`;
+            if (t < 1) requestAnimationFrame(step);
+            else done();
+          };
+          requestAnimationFrame(step);
+        });
+        await new Promise((r) => setTimeout(r, 110));
+      }
+      tip.style.opacity = '0';
+      points.toggleAttribute('data-on', true);
+    };
+
+    const shown = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        shown.disconnect();
+        setTimeout(tickAll, 200);
+      },
+      { threshold: 0.6 },
+    );
+    shown.observe(points);
+  }
+
+  // The pencil underlines the end of the belief, one stroke for each line of text.
+  const phrase = document.querySelector<HTMLElement>('[data-under]');
+  const belief = phrase?.parentElement;
+  const pencil = belief?.querySelector<SVGElement>('[data-pencil]');
+
+  if (phrase && belief && pencil) {
+    const ns = 'http://www.w3.org/2000/svg';
+    let drawn = false;
+
+    // One slightly uneven stroke under each line the phrase runs across.
+    const lay = () => {
+      belief.querySelectorAll('.stroke').forEach((el) => el.remove());
+      const origin = belief.getBoundingClientRect();
+
+      return [...phrase.getClientRects()].map((rect) => {
+        const w = Math.round(rect.width);
+        const rise = Math.min(3, w / 60);
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('class', 'stroke');
+        svg.setAttribute('viewBox', `0 0 ${w} 10`);
+        svg.setAttribute('width', String(w));
+        svg.setAttribute('height', '10');
+        svg.setAttribute('aria-hidden', 'true');
+        const left = rect.left - origin.left;
+        const top = rect.bottom - origin.top - 4;
+        svg.style.left = `${left}px`;
+        svg.style.top = `${top}px`;
+
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute(
+          'd',
+          w < 40
+            ? `M1 6 L${w - 1} 5.5`
+            : `M1 6 C${w * 0.2} ${6 - rise} ${w * 0.35} ${6 + rise} ${w * 0.52} 5 S${w * 0.85} 4 ${w - 1} 6`,
+        );
+        svg.append(path);
+        belief.append(svg);
+
+        const length = path.getTotalLength();
+        path.style.strokeDasharray = String(length);
+        path.style.strokeDashoffset = drawn ? '0' : String(length);
+        return { path, length, left, top };
+      });
+    };
+
+    const draw = async () => {
+      const lines = lay();
+      drawn = true;
+      pencil.style.opacity = '1';
+
+      for (const line of lines) {
+        const time = Math.max(350, line.length * 1.6);
+        await new Promise<void>((done) => {
+          const started = performance.now();
+          const step = (now: number) => {
+            const t = Math.min(1, (now - started) / time);
+            const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+            const point = line.path.getPointAtLength(eased * line.length);
+            line.path.style.strokeDashoffset = String(line.length * (1 - eased));
+            pencil.style.transform = `translate(${line.left + point.x}px, ${line.top + point.y}px)`;
+            if (t < 1) requestAnimationFrame(step);
+            else done();
+          };
+          requestAnimationFrame(step);
+        });
+      }
+      pencil.style.opacity = '0';
+    };
+
+    if (reduce) {
+      drawn = true;
+      lay();
+    } else {
+      const reached = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          reached.disconnect();
+          setTimeout(draw, 250);
+        },
+        { threshold: 1, rootMargin: '0px 0px -12% 0px' },
+      );
+      reached.observe(phrase);
+    }
+
+    // Web fonts arriving can move the text, so the strokes are laid again once they are in.
+    document.fonts.ready.then(() => {
+      if (drawn) lay();
+    });
+
+    // The text wraps differently at other widths, so the strokes are laid again.
+    let width = belief.clientWidth;
+    new ResizeObserver(() => {
+      if (belief.clientWidth === width) return;
+      width = belief.clientWidth;
+      if (drawn) lay();
+    }).observe(belief);
+  }
 </script>
 
 <style>
-  /* About */
-
-  .about {
+  .founder {
     display: grid;
-    gap: 40px 64px;
-  }
-
-  .portrait h2 {
-    max-width: 12ch;
-  }
-
-  figure {
+    gap: 32px clamp(40px, 5vw, 80px);
     margin-top: var(--head);
-    max-width: 380px;
   }
 
   figure img {
     width: 100%;
     height: auto;
-    border-radius: 0;
   }
 
   figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 12px;
-    margin-top: 14px;
-    font-size: 0.875rem;
-  }
-
-  /* Pushed to the far end of the caption, under the photo's right edge */
-  .in {
-    margin-left: auto;
-    border-bottom: 1px solid currentColor;
-    font-weight: 500;
-    transition: color 0.2s;
-  }
-
-  .in:hover {
-    color: var(--rust);
-  }
-
-  .letter {
     display: grid;
-    gap: 1.1em;
-    max-width: 58ch;
-    align-content: start;
+    gap: 4px;
+    margin-top: 16px;
   }
 
-  .cols,
-  .cols > div {
-    display: grid;
-    gap: 1.1em;
-    align-content: start;
-  }
-
-  .letter h3 {
-    font-size: 0.875rem;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--mute);
-  }
-
-  .belief {
-    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
-    font-weight: 500;
-    line-height: 1.18;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.4em;
-    text-wrap: balance;
-  }
-
-  .letter strong {
+  figcaption strong {
     font-weight: 600;
   }
 
+  figcaption a {
+    border-bottom: 1px solid currentColor;
+    transition: color 0.2s;
+  }
+
+  figcaption a:hover {
+    color: var(--rust);
+  }
+
+  .words {
+    display: grid;
+    gap: 1.1em;
+    align-content: start;
+    max-width: 52rem;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.6;
+  }
+
+  /* Keeps a short highlighted figure such as "4 books" on one line */
+  .words p:not(.belief) mark {
+    white-space: nowrap;
+  }
+
+  .belief {
+    position: relative;
+    margin-bottom: 0.3em;
+    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* The pencil's underline. Without scripts the phrase gets a plain one. */
+  :global(html:not(.js)) .under {
+    text-decoration: underline 2px var(--orange);
+    text-underline-offset: 0.2em;
+  }
+
+  .belief :global(.stroke) {
+    position: absolute;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .belief :global(.stroke path) {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
   /* A few phrases get a stroke of highlighter, drawn once as they scroll into view */
-  .letter mark {
+  mark {
     padding: 0.04em 0.06em;
     color: inherit;
     background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 100% / 100% 88%;
@@ -175,88 +326,106 @@ import { site } from '../data/site';
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .letter mark {
+    :global(.js) .about mark {
       background-size: 0% 88%;
       transition: background-size 0.7s cubic-bezier(0.3, 0, 0.2, 1);
     }
 
-    :global(.js) .letter mark[data-on] {
+    :global(.js) .about mark[data-on] {
       background-size: 100% 88%;
     }
   }
 
-  @media (min-width: 900px) {
-    .about {
-      grid-template-columns: 5fr 7fr;
-    }
+  /* Below a rule: why the team is small, as four short points */
+  .boutique {
+    margin-top: clamp(28px, 3vw, 40px);
+    padding-top: clamp(28px, 3vw, 40px);
+    border-top: 1px solid #d9d9d5;
+  }
 
-    /* Her portrait holds its place if the letter runs longer than it */
-    .portrait {
-      position: sticky;
-      top: 96px;
-      align-self: start;
+  .boutique h3 {
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* The four points, each with a tick the pencil makes as the list comes into view */
+  .points {
+    position: relative;
+    margin-top: 24px;
+  }
+
+  dl {
+    display: grid;
+    gap: 22px clamp(32px, 4vw, 48px);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 4px 12px;
+    align-items: start;
+  }
+
+  .tick {
+    margin-top: 1px;
+    overflow: visible;
+  }
+
+  .tick path {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .points:not([data-on]) .tick path {
+      stroke-dashoffset: 1;
     }
   }
 
-  /* Wide screens: the heading runs across the top, and beneath it the photo
-     and the letter share one row, so their top and bottom edges line up.
-     The letter spreads over two columns. */
-  @media (min-width: 1200px) {
-    .about {
-      grid-template-columns: 380px 1fr;
-      gap: var(--head) clamp(56px, 6vw, 96px);
+  dt {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  dd {
+    grid-column: 2;
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 700px) {
+    dl {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .founder {
+      grid-template-columns: minmax(0, 380px) 1fr;
     }
 
-    .portrait {
-      display: contents;
-    }
-
-    .portrait h2 {
-      grid-column: 1 / -1;
-      max-width: none;
-    }
-
-    /* The photo fills whatever height the letter needs, so the caption and
-       her closing line always finish on the same line */
+    /* The photograph takes its height from the text beside it, so the two start and end level */
     figure {
-      grid-column: 1;
-      grid-row: 2;
       display: grid;
       grid-template-rows: 1fr auto;
-      margin-top: 0;
     }
 
-    figure img {
+    .shot {
+      position: relative;
+      min-height: 380px;
+    }
+
+    .shot img {
+      position: absolute;
+      inset: 0;
       height: 100%;
-      min-height: 0;
       object-fit: cover;
-      object-position: 50% 30%;
-    }
-
-    .letter {
-      grid-column: 2;
-      grid-row: 2;
-      grid-template-rows: auto auto 1fr auto;
-      max-width: none;
-    }
-
-    .letter h3 {
-      margin-top: -0.3em; /* brings the top of the letters level with the photo */
-    }
-
-    .belief {
-      max-width: 30ch;
-    }
-
-    .cols {
-      grid-template-columns: 1fr 1fr;
-      gap: 0 clamp(32px, 3.5vw, 56px);
-      margin-top: 0.6em;
-    }
-
-    /* Her closing line sits on the same line as the caption under the photo */
-    .letter > p:last-child {
-      align-self: end;
+      object-position: 50% 28%;
     }
   }
 </style>

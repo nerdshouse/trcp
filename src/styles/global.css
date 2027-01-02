@@ -12,6 +12,7 @@
   --rust: #c43409;
   --marker: #ffd2c3; /* the orange, as a highlighter */
   --wash: linear-gradient(#ffffff, #ffeee8 38%, var(--marker));
+  --wash-deep: linear-gradient(#ffffff, #ffe3d9 34%, #ffb59c); /* the same fade, stronger, for the foot of the page */
   --tint: #f4f4f2; /* smoke, the quiet background for panels */
   --panel-ink: #3d3d3a;
   --faint: #6f6f6f;
@@ -254,7 +255,7 @@ h3 {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--wash);
+  background: var(--wash-deep);
 }
 
 /* Section heads: heading left, supporting line right */
